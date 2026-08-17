@@ -188,6 +188,8 @@ const tabs = [
       'Deux courses qui se chevauchent : signalé aussitôt',
       'Le prix suggéré d’après la distance, toujours modifiable',
     ],
+    noteValue: formatEuros(upcomingTotal),
+    noteLabel: 'encore à encaisser aujourd’hui',
   },
   {
     key: 'clients',
@@ -198,6 +200,8 @@ const tabs = [
       'Historique et chiffre d’affaires par client',
       'Le téléphone du répertoire, sans double saisie',
     ],
+    noteValue: `${topClientCourses.length} courses`,
+    noteLabel: `avec ${topClient.firstName} ${topClient.lastName}, son meilleur client`,
   },
   {
     key: 'facturation',
@@ -208,6 +212,8 @@ const tabs = [
       'Plusieurs courses sur une seule facture',
       'Le PDF prêt à partager dès l’émission',
     ],
+    noteValue: formatEuros(agg.outstandingCents),
+    noteLabel: 'd’encours suivi, facture par facture',
   },
   {
     key: 'depenses',
@@ -218,6 +224,8 @@ const tabs = [
       'Le total du mois toujours sous les yeux',
       'Saisie à la pompe, même sans réseau',
     ],
+    noteValue: formatEuros(fuelTotal),
+    noteLabel: `de carburant sur ${fuelExpenses.length} pleins ce mois-ci`,
   },
   {
     key: 'tableau',
@@ -228,6 +236,8 @@ const tabs = [
       'Volume et temps de conduite calculés tout seuls',
       'Le résultat net après dépenses',
     ],
+    noteValue: formatEuros(netCents),
+    noteLabel: 'de résultat net, dépenses déduites',
   },
 ] as const;
 
@@ -242,7 +252,13 @@ const TABBAR = [
 ---
 
 <section class="ft" aria-labelledby="ft-heading" style={screenStatusVars}>
-  <h2 class="visually-hidden" id="ft-heading">Fonctionnalités</h2>
+  <!-- En-tête VISIBLE : la rangée d'onglets arrivait seule après le hero,
+       sans rien qui l'annonce — d'où l'impression qu'elle flotte. Toutes
+       les autres sections ont eyebrow + titre ; celle-ci n'y échappe pas. -->
+  <header class="ft-head">
+    <p class="ft-eyebrow">Fonctionnalités</p>
+    <h2 class="ft-heading" id="ft-heading">Tout ce que vous faisiez ailleurs</h2>
+  </header>
 
   <div class="ft-tablist" role="tablist" aria-label="Fonctionnalités de l’application">
     {tabs.map((tab, index) => (
@@ -279,6 +295,14 @@ const TABBAR = [
             </li>
           ))}
         </ul>
+        <!-- La donnée que portaient les fragments d'orbite : elle vit
+             maintenant DANS la colonne, sous les puces, sur une ligne de
+             base. Un chiffre posé dans la gouttière ne se rattache à rien ;
+             ici il conclut l'argument. -->
+        <p class="ft-note">
+          <strong>{tab.noteValue}</strong>
+          <span>{tab.noteLabel}</span>
+        </p>
         <a class="ft-more" href="#fonctionnalites">En savoir plus</a>
       </div>
 
@@ -599,114 +623,7 @@ const TABBAR = [
             )}
           </PhoneMockup>
 
-        <!-- Étape 3 — fragments : chacun AJOUTE une information absente de
-             l'écran, reste dans le sujet, ne recouvre jamais le contenu. -->
-        <div class="ft-orbit" aria-hidden="true">
-          {tab.key === 'agenda' && (
-            <>
-              <div class="ft-fragment ft-frag-right">
-                <div class="frag-card">
-                  <span class="frag-main ma-swap">
-                    <span class="ma-swap-before">
-                      <strong>{formatDuration(fullGapMinutes)} libre</strong>
-                      <em>avant la course de {formatTime(nextAfterAnchor.scheduledAt)}</em>
-                    </span>
-                    <span class="ma-swap-after">
-                      <strong>{formatDuration(gapMinutes)} libre</strong>
-                      <em>avant la course de {formatTime(anchor.scheduledAt)}</em>
-                    </span>
-                  </span>
-                </div>
-              </div>
-              <div class="ft-fragment ft-frag-right-low">
-                <div class="frag-card">
-                  <span class="frag-main">
-                    <strong>{formatEuros(upcomingTotal)}</strong>
-                    <em>encore à encaisser aujourd’hui</em>
-                  </span>
-                </div>
-              </div>
-            </>
-          )}
-          {tab.key === 'clients' && (
-            <div class="ft-fragment ft-frag-right">
-              <div class="frag-card frag-client">
-                <span class="frag-avatar">{initials(topClient.firstName, topClient.lastName)}</span>
-                <span class="frag-main">
-                  <strong>{topClient.firstName} {topClient.lastName}</strong>
-                  <em>{topClientCourses.length} courses · {formatEuros(topClientTotal)} de CA</em>
-                </span>
-              </div>
-            </div>
-          )}
-          {tab.key === 'facturation' && (
-            <div class="ft-fragment ft-frag-right">
-              <div class="frag-card">
-                <span class="frag-main">
-                  <strong>{lastInvoice.invoiceNumber}</strong>
-                  <em>HT {formatEuros(lastBreakdown.exclTax)} · TVA 10 % {formatEuros(lastBreakdown.tax)}</em>
-                  <em>TTC {formatEuros(lastBreakdown.inclTax)}</em>
-                </span>
-              </div>
-            </div>
-          )}
-          {tab.key === 'depenses' && (
-            <div class="ft-fragment ft-frag-right">
-              <div class="frag-card">
-                <span class="frag-main">
-                  <strong>Carburant · {formatEuros(fuelTotal)}</strong>
-                  <em>{fuelExpenses.length} pleins ce mois-ci</em>
-                </span>
-              </div>
-            </div>
-          )}
-          {tab.key === 'tableau' && (
-            <>
-              <div class="ft-fragment ft-frag-right">
-                <div class="frag-card">
-                  <span class="frag-main">
-                    <strong>{formatEuros(basketCents)}</strong>
-                    <em>de panier moyen par course</em>
-                  </span>
-                </div>
-              </div>
-              <div class="ft-fragment ft-frag-right-low">
-                <div class="frag-card">
-                  <span class="frag-main">
-                    <strong>{formatEuros(agg.outstandingCents)}</strong>
-                    <em>de factures à encaisser</em>
-                  </span>
-                </div>
-              </div>
-            </>
-          )}
         </div>
-        </div>
-
-        <!-- Repli mobile (§7) : les fragments d'orbite sont cachés sous
-             768px — leur information ne disparaît pas, le fragment principal
-             devient cette ligne de légende sous le téléphone. Même donnée
-             calculée, qui change avec l'onglet. -->
-        <p class="ft-legend" aria-hidden="true">
-          {tab.key === 'agenda' && (
-            <span class="ma-swap">
-              <span class="ma-swap-before">{formatDuration(fullGapMinutes)} libre avant la course de {formatTime(nextAfterAnchor.scheduledAt)}</span>
-              <span class="ma-swap-after">{formatDuration(gapMinutes)} libre avant la course de {formatTime(anchor.scheduledAt)}</span>
-            </span>
-          )}
-          {tab.key === 'clients' && (
-            <span>{topClient.firstName} {topClient.lastName} · {topClientCourses.length} courses · {formatEuros(topClientTotal)} de CA</span>
-          )}
-          {tab.key === 'facturation' && (
-            <span>{lastInvoice.invoiceNumber} · HT {formatEuros(lastBreakdown.exclTax)} · TVA 10 % {formatEuros(lastBreakdown.tax)} · TTC {formatEuros(lastBreakdown.inclTax)}</span>
-          )}
-          {tab.key === 'depenses' && (
-            <span>Carburant · {formatEuros(fuelTotal)} · {fuelExpenses.length} pleins ce mois-ci</span>
-          )}
-          {tab.key === 'tableau' && (
-            <span>{formatEuros(basketCents)} de panier moyen par course</span>
-          )}
-        </p>
       </div>
     </div>
   ))}
@@ -725,7 +642,21 @@ const TABBAR = [
    * - prefers-reduced-motion : aucun enchaînement (§7, étape 6 anticipée
    *   ici car l'enchaînement naît à cette étape).
    */
-  const TAB_DURATION = 7200;
+  /* Deux boucles de micro-action, lues depuis --ma-loop pour que les deux
+     durées ne puissent pas diverger (3 060 × 2 = 6 120 ms).
+
+     ATTENTION à l'unité : getComputedStyle normalise « 3060ms » en
+     « 3.06s ». Un parseFloat nu renvoyait donc 3,06 et l'enchaînement
+     changeait d'onglet toutes les 6 ms. On lit l'unité déclarée. */
+  const readLoopMs = (): number => {
+    const raw = getComputedStyle(document.querySelector('.ft') as HTMLElement)
+      .getPropertyValue('--ma-loop')
+      .trim();
+    const value = Number.parseFloat(raw);
+    if (!Number.isFinite(value)) return 3060;
+    return raw.endsWith('ms') ? value : value * 1000;
+  };
+  const TAB_DURATION = readLoopMs() * 2;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   for (const root of document.querySelectorAll<HTMLElement>('.ft')) {
@@ -805,14 +736,23 @@ const TABBAR = [
       });
     });
 
-    // Pause au survol de toute la section ; reprise à la sortie.
-    root.addEventListener('mouseenter', () => {
-      paused = true;
-    });
-    root.addEventListener('mouseleave', () => {
-      paused = false;
-      lastTick = null;
-    });
+    /**
+     * Pause au survol — mais seulement sur la RANGÉE D'ONGLETS et le
+     * téléphone, pas sur toute la section. Survoler le bloc entier gelait
+     * l'enchaînement tant que la souris ne sortait pas : un visiteur qui
+     * pose son curseur pour lire restait sur le même onglet indéfiniment.
+     * On ne protège que les zones où la bascule gênerait vraiment : viser
+     * un onglet, ou regarder l'écran de l'app.
+     */
+    for (const zone of root.querySelectorAll<HTMLElement>('.ft-tablist, .ft-stage')) {
+      zone.addEventListener('mouseenter', () => {
+        paused = true;
+      });
+      zone.addEventListener('mouseleave', () => {
+        paused = false;
+        lastTick = null;
+      });
+    }
 
     // Observateur PERSISTANT (§7) : hors écran, TOUT s'arrête — les boucles
     // CSS des micro-actions (classe ft-offscreen) et l'enchaînement (le
@@ -851,6 +791,20 @@ const TABBAR = [
 </script>
 
 <style>
+  /* Tempo de la section, source unique.
+
+     La boucle d'une micro-action était écrite en dur (3 600 ms) dans 24
+     règles d'animation, et la durée d'un onglet dans le script. Les deux
+     doivent rester dans un rapport entier — un onglet = DEUX boucles —
+     sinon une micro-action se coupe en plein mouvement au changement
+     d'onglet. Une variable, donc, et le script lit la même valeur.
+
+     Accéléré de 15 % : 3 600 → 3 060 ms la boucle, 7 200 → 6 120 ms
+     l'onglet. Le rapport de 2 est conservé. */
+  .ft {
+    --ma-loop: 3060ms;
+  }
+
   .visually-hidden {
     position: absolute;
     width: 1px;
@@ -863,6 +817,30 @@ const TABBAR = [
   }
 
   /* ------------------------------------------------ onglets */
+
+  /* En-tête de section, aligné sur les autres blocs de la page. */
+  .ft-head {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    margin-bottom: 32px;
+  }
+
+  .ft-eyebrow {
+    font-size: var(--text-micro);
+    font-weight: var(--weight-extra);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--indigo);
+  }
+
+  .ft-heading {
+    font-size: var(--scale-display);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
 
   .ft-tablist {
     display: flex;
@@ -937,10 +915,18 @@ const TABBAR = [
 
   .ft-panel {
     display: grid;
-    grid-template-columns: minmax(280px, 5fr) 7fr;
+    /* Même grille que le hero et la section hors-ligne : la colonne de
+       scène est fixe (--stage-col), donc les trois téléphones de la page
+       tombent sur le même axe vertical. */
+    grid-template-columns: minmax(0, 1fr) var(--stage-col);
     gap: var(--block-gap);
-    align-items: center;
+    /* Le texte démarre EN HAUT, sous la rangée d'onglets : centré sur un
+       cadre de 579px, il ouvrait 199px de vide juste après la barre, qui
+       semblait alors flotter sans rien en dessous. */
+    align-items: start;
   }
+
+  .ft-text { padding-top: 4px; }
 
   .ft-panel[hidden] { display: none; }
 
@@ -993,15 +979,35 @@ const TABBAR = [
     position: relative;
     display: grid;
     align-items: center;
-    /* Le cadre se cale à gauche de sa colonne : la gouttière droite
-       appartient aux fragments, qui restent dans le container (§7 — ne pas
-       chercher à remplir la largeur avec le téléphone). */
-    justify-items: start;
+    justify-items: center;
   }
 
   .ft-phone-wrap {
     position: relative;
     z-index: 1;
+  }
+
+  /* Le téléphone remonte au niveau du titre de section.
+
+     La colonne de texte fait ~297px, le téléphone 579px : alignés en haut,
+     ils ouvraient 282px de blanc sous « En savoir plus ». Le vide est à
+     droite du titre et de la rangée d'onglets, où il n'y a rien — le
+     téléphone va l'occuper.
+
+     La valeur suit la distance mesurée entre le haut du panneau et le haut
+     du h2 : 185px à 1440, 178px à 1280, 164px à 1100. C'est le cumul
+     hauteur du h2 + marge d'en-tête + rangée d'onglets + --block-gap, qui
+     grandit avec la largeur — d'où une formule fluide plutôt qu'un nombre
+     fixe, sinon l'alignement dérive entre deux breakpoints.
+
+     Plancher à 1100px : en dessous, le dernier onglet (« Tableau de bord »)
+     arrive à 51px SOUS le bord gauche du téléphone. Mesuré à 1024 : les
+     deux se chevauchent. La remontée ne s'applique donc qu'au-dessus. */
+  @media (min-width: 1100px) {
+    .ft-stage {
+      align-items: start;
+      margin-top: calc(-1 * clamp(164px, 100px + 6vw, 185px));
+    }
   }
 
   /* ------------------------------------------------ écran reconstruit */
@@ -1261,12 +1267,12 @@ const TABBAR = [
   }
 
   .ma-flow > .ma-out {
-    animation: ma-out 3600ms infinite, ma-flow-up 3600ms infinite;
+    animation: ma-out var(--ma-loop) infinite, ma-flow-up var(--ma-loop) infinite;
   }
 
   .ma-flow > .ma-in {
     opacity: 0;
-    animation: ma-in 3600ms infinite, ma-flow-settle 3600ms infinite;
+    animation: ma-in var(--ma-loop) infinite, ma-flow-settle var(--ma-loop) infinite;
   }
 
   @keyframes ma-flow-up {
@@ -1338,7 +1344,7 @@ const TABBAR = [
   }
 
   .ma-press {
-    animation: ma-press 3600ms infinite;
+    animation: ma-press var(--ma-loop) infinite;
     transform-origin: center;
   }
 
@@ -1351,8 +1357,8 @@ const TABBAR = [
   /* Cohérence d'état + transformation (§7) : la carte des courses à facturer
      DEVIENT la ligne de facture pendant que le PDF glisse (520 → 940 ms),
      et redevient facturable au ré-armement. Opacity seule (§10). */
-  .ma-out { animation: ma-out 3600ms infinite; }
-  .ma-in { animation: ma-in 3600ms infinite; }
+  .ma-out { animation: ma-out var(--ma-loop) infinite; }
+  .ma-in { animation: ma-in var(--ma-loop) infinite; }
 
   /* Relais strict (§7 règle 6) : l'état sortant s'éteint COMPLÈTEMENT
      avant que l'entrant n'apparaisse — aucun instant où les deux textes
@@ -1375,8 +1381,8 @@ const TABBAR = [
      deux états empilés en crossfade, synchronisés sur la boucle. */
   .ma-swap { display: grid; }
   .ma-swap-before, .ma-swap-after { grid-area: 1 / 1; }
-  .ma-swap-before { animation: ma-out 3600ms infinite; }
-  .ma-swap-after { opacity: 0; animation: ma-in 3600ms infinite; }
+  .ma-swap-before { animation: ma-out var(--ma-loop) infinite; }
+  .ma-swap-after { opacity: 0; animation: ma-in var(--ma-loop) infinite; }
 
   .frag-main .ma-swap-before,
   .frag-main .ma-swap-after {
@@ -1399,7 +1405,7 @@ const TABBAR = [
     display: grid;
     gap: 8px;
     transform: translateY(108%);
-    animation: ma-sheet 3600ms infinite;
+    animation: ma-sheet var(--ma-loop) infinite;
   }
 
   @keyframes ma-sheet {
@@ -1516,10 +1522,10 @@ const TABBAR = [
 
   .scr-course-inset { background: var(--phone-surface); }
 
-  .ma-agenda .ma-out { animation: ma-out 3600ms infinite; }
+  .ma-agenda .ma-out { animation: ma-out var(--ma-loop) infinite; }
   .ma-agenda .ma-in {
     opacity: 0;
-    animation: ma-in 3600ms infinite, ma-drop 3600ms infinite;
+    animation: ma-in var(--ma-loop) infinite, ma-drop var(--ma-loop) infinite;
   }
 
   /* La course SE POSE : petite translation verticale avec l'ease-out du
@@ -1535,7 +1541,7 @@ const TABBAR = [
   .ma-clients .ma-out {
     display: grid;
     gap: 6px;
-    animation: ma-out 3600ms infinite;
+    animation: ma-out var(--ma-loop) infinite;
   }
 
   .ma-clients .ma-in {
@@ -1543,7 +1549,7 @@ const TABBAR = [
     gap: 6px;
     align-content: start;
     opacity: 0;
-    animation: ma-in 3600ms infinite;
+    animation: ma-in var(--ma-loop) infinite;
   }
 
   .scr-fiche-head {
@@ -1584,11 +1590,11 @@ const TABBAR = [
   /* L'historique se remplit ligne à ligne pendant la lecture —
      stagger 60 ms (§10) après la pose de la fiche (940 ms). */
   .ma-hist { opacity: 0; }
-  .ma-hist-0 { animation: ma-hist-0 3600ms infinite; }
-  .ma-hist-1 { animation: ma-hist-1 3600ms infinite; }
-  .ma-hist-2 { animation: ma-hist-2 3600ms infinite; }
-  .ma-hist-3 { animation: ma-hist-3 3600ms infinite; }
-  .ma-hist-4 { animation: ma-hist-4 3600ms infinite; }
+  .ma-hist-0 { animation: ma-hist-0 var(--ma-loop) infinite; }
+  .ma-hist-1 { animation: ma-hist-1 var(--ma-loop) infinite; }
+  .ma-hist-2 { animation: ma-hist-2 var(--ma-loop) infinite; }
+  .ma-hist-3 { animation: ma-hist-3 var(--ma-loop) infinite; }
+  .ma-hist-4 { animation: ma-hist-4 var(--ma-loop) infinite; }
 
   @keyframes ma-hist-0 {
     0%, 27.8% { opacity: 0; }
@@ -1672,8 +1678,8 @@ const TABBAR = [
 
   .scr-expense-inset { background: var(--phone-surface); }
 
-  .ma-depenses .ma-out { animation: ma-out 3600ms infinite; }
-  .ma-depenses .ma-in { opacity: 0; animation: ma-in 3600ms infinite; }
+  .ma-depenses .ma-out { animation: ma-out var(--ma-loop) infinite; }
+  .ma-depenses .ma-in { opacity: 0; animation: ma-in var(--ma-loop) infinite; }
 
   /* -- Tableau de bord : compteurs à 5 pas, crossfade déterministe. -- */
   .ma-counter { display: grid; }
@@ -1681,11 +1687,11 @@ const TABBAR = [
 
   /* Chaque pas visible ~140 ms pendant la montée (520 → 1140 ms env.),
      le dernier reste affiché toute la lecture puis la boucle repart. */
-  .ma-step-0 { animation: ma-c0 3600ms infinite; }
-  .ma-step-1 { animation: ma-c1 3600ms infinite; }
-  .ma-step-2 { animation: ma-c2 3600ms infinite; }
-  .ma-step-3 { animation: ma-c3 3600ms infinite; }
-  .ma-step-4 { animation: ma-c4 3600ms infinite; }
+  .ma-step-0 { animation: ma-c0 var(--ma-loop) infinite; }
+  .ma-step-1 { animation: ma-c1 var(--ma-loop) infinite; }
+  .ma-step-2 { animation: ma-c2 var(--ma-loop) infinite; }
+  .ma-step-3 { animation: ma-c3 var(--ma-loop) infinite; }
+  .ma-step-4 { animation: ma-c4 var(--ma-loop) infinite; }
 
   @keyframes ma-c0 {
     0%, 14.4% { opacity: 1; }
@@ -1717,93 +1723,34 @@ const TABBAR = [
     93.4%, 100% { opacity: 0; }
   }
 
-  /* ------------------------------------------------ fragments */
+  /* --------------------------------------- note chiffrée de la colonne */
 
-  .ft-fragment {
-    position: absolute;
-    z-index: 2;
-    width: max-content;
-    /* La boîte épouse son contenu (§7 règle 6) : jamais une largeur figée
-       d'où le texte déborde. L'anti-coupure est géré par le positionnement,
-       pas par un max-width qui écrase la pastille. */
+  /* La donnée conclut l'argument, sur la même colonne que les puces :
+     valeur en tabulaire, libellé qui la qualifie. Pas de carte, pas de
+     pastille — c'est du texte dans un texte. */
+  .ft-note {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 4px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
     max-width: none;
   }
 
-  /* Sans carte, l'ombre ne porte plus que sur les objets du fragment
-     (StatCard, avatar) : une ombre sur du texte nu le salirait. */
-  .ft-fragment :is(.statcard, .frag-avatar) {
-    filter: drop-shadow(0 12px 24px color-mix(in srgb, var(--ink) 12%, transparent));
-  }
-
-  /* Légende mobile (§7) : cachée tant que les fragments d'orbite portent
-     l'information (≥768px), affichée sous le téléphone quand ils disparaissent. */
-  .ft-legend {
-    display: none;
-    margin: 12px 0 0;
-    text-align: center;
-    font-size: var(--text-label);
-    font-weight: var(--weight-bold);
-    color: var(--ink-muted);
+  .ft-note strong {
+    font-size: var(--scale-title);
+    font-weight: var(--weight-extra);
     font-variant-numeric: tabular-nums;
-  }
-
-  .ft-legend .ma-swap {
-    display: inline-grid;
-    justify-items: center;
-  }
-
-  /* Fragments ancrés sur le CADRE (le conteneur .ft-orbit épouse le
-     .ft-phone-wrap). Comme au hero : PAS de carte blanche — le texte se
-     pose nu sur la page, donc il démarre APRÈS le bord du cadre (8px) au
-     lieu de mordre le bezel : un texte nu ne peut pas chevaucher un objet
-     qui passe au-dessus de lui. Colonne alignée, même retrait pour les deux. */
-  .ft-frag-right,
-  .ft-frag-right-low {
-    left: calc(100% + 8px);
-    width: 199px;
-  }
-
-  .ft-frag-right { top: 22%; }
-  .ft-frag-right-low { top: 58%; }
-
-  .frag-card {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .frag-main { display: grid; gap: 2px; min-width: 0; }
-
-  .frag-main strong {
-    font-size: 14px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
     color: var(--ink);
     white-space: nowrap;
   }
 
-  .frag-main em {
-    font-style: normal;
-    font-size: 11px;
+  .ft-note span {
+    font-size: var(--text-body);
     color: var(--ink-muted);
-    /* Sur fond de page, la ligne de contexte peut passer sur deux lignes
-       plutôt que d'élargir la colonne. */
-    white-space: normal;
-  }
-
-  .frag-net { color: var(--success); }
-
-  .frag-avatar {
-    flex: none;
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    border-radius: var(--r-pill);
-    background: color-mix(in srgb, var(--indigo) 12%, transparent);
-    color: var(--indigo);
-    font-weight: 800;
-    font-size: 12px;
   }
 
   /* ------------------------------------------------ repli mobile (étape 7)
@@ -1815,14 +1762,6 @@ const TABBAR = [
   @media (max-width: 1023px) {
     .ft-panel { grid-template-columns: 1fr; }
     .ft-stage { justify-items: center; min-height: 560px; }
-  }
-
-  /* Le téléphone étant centré dans sa colonne, la gouttière droite se
-     referme plus tôt : un seul fragment dès 1199px, sinon le second sort
-     du container. */
-  @media (max-width: 1199px) {
-    .ft-frag-right-low { display: none; }
-    .ft-frag-right { top: 20%; }
   }
 
   @media (max-width: 767px) {
@@ -1850,12 +1789,6 @@ const TABBAR = [
       padding: 20px 16px;
     }
 
-    /* Fragments supprimés sur téléphone : l'écran porte tout (§7). */
-    .ft-fragment { display: none; }
-
-    /* …mais leur information reste : le fragment principal devient une
-       ligne de légende sous le téléphone (§7) — même donnée calculée. */
-    .ft-legend { display: block; }
   }
 
   /* Hors écran (§7) — répété ici en FIN de cascade : les micro-actions

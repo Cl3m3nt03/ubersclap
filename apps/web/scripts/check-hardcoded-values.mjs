@@ -18,13 +18,26 @@ import fs from 'node:fs';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(scriptDir, '../src');
 const TOKENS = path.resolve(SRC, 'styles/tokens.css');
+const BRAND_FILE = path.resolve(SRC, 'data/brand.ts');
 
 const EXTENSIONS = new Set(['.astro', '.css', '.ts', '.tsx', '.js', '.mjs', '.html', '.svelte', '.vue']);
 
-/** Le nom de marque, lu depuis la seule source autorisée. */
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
-const { BRAND_NAME } = require('@cadance/shared');
+/**
+ * Le nom de marque, lu depuis la source autorisée CÔTÉ WEB (src/data/brand.ts).
+ * Le package partagé porte encore l'ancienne orthographe : il appartient à
+ * l'app mobile et à l'API, renommées séparément.
+ *
+ * Ce fichier est donc exclu du scan, au même titre que tokens.css : c'est
+ * la déclaration, pas un usage en dur.
+ */
+const BRAND_NAME = fs
+  .readFileSync(BRAND_FILE, 'utf8')
+  .match(/BRAND_NAME = '([^']+)'/)?.[1];
+
+if (!BRAND_NAME) {
+  console.error('✗ src/data/brand.ts — BRAND_NAME introuvable');
+  process.exit(1);
+}
 
 const HEX = /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/;
 const COLOR_FN = /\b(?:rgb|rgba|hsl|hsla|oklch|color-mix)\(/;
@@ -41,7 +54,7 @@ function walk(dir) {
       continue;
     }
     if (!EXTENSIONS.has(path.extname(entry.name))) continue;
-    if (full === TOKENS) continue;
+    if (full === TOKENS || full === BRAND_FILE) continue;
 
     const lines = fs.readFileSync(full, 'utf8').split('\n');
     lines.forEach((line, index) => {

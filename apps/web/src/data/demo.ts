@@ -32,6 +32,7 @@
 import {
   sumCents,
   breakdownFromInclTax,
+  breakdownFromExclTax,
   type Cents,
   type CourseStatus,
   type CourseType,
@@ -97,6 +98,24 @@ export interface LandingInvoice {
   issuedAt: Date;
   totalInclTaxCents: Cents;
   courseCount: number;
+  /** Coordonnées du client facturé — bloc « Facturé à » du PDF réel
+      (invoice-pdf.service.ts:95-108). */
+  clientPhone: string;
+  /** Échéance : le PDF l'imprime quand elle existe (:120-127). */
+  dueAt: Date;
+  /** Le détail des courses groupées, tel que le tableau du PDF les
+      imprime (:131-176). Le libellé suit invoices.service.ts:218. */
+  lines: LandingInvoiceLine[];
+}
+
+/** Une ligne du tableau de la facture — Description · Qté · P.U. HT · Total HT. */
+export interface LandingInvoiceLine {
+  label: string;
+  pickup: string;
+  destination: string;
+  scheduledAt: Date;
+  quantity: number;
+  unitPriceExclTaxCents: Cents;
 }
 
 export interface LandingExpense {
@@ -366,7 +385,47 @@ export function createLandingDemo(now: Date = DEMO_REFERENCE_DATE): LandingDemo 
   const invoices: LandingInvoice[] = invoiceRows.map((row, index) => {
     const client = clients[row.clientIndex]!;
     // Vérité arithmétique HT/TVA/TTC au centime (transport de personnes, 10 %).
-    const breakdown = breakdownFromInclTax(row.totalInclTaxCents, 'NORMAL');
+    // Les totaux sont calculés plus bas, DEPUIS les lignes.
+
+    /* Le détail des courses groupées.
+
+       Le PDF réel imprime un tableau Description · Qté · P.U. HT · Total HT
+       (invoice-pdf.service.ts:131-176) : une ligne par course, libellée
+       « Transport de personnes — départ → arrivée (date) »
+       (invoices.service.ts:218). L'aperçu de la landing ne montrait que les
+       totaux, ce qui donnait un document sans corps.
+
+       Les PRIX viennent du tarif réel de chaque trajet (ROUTES), pas d'une
+       division du total : une répartition égale donnait six lignes à
+       21,29 € d'affilée, ce qui trahit immédiatement un jeu de données
+       fabriqué. Chaque course a donc son montant propre, et c'est le TOTAL
+       de la facture qui est recalculé depuis ces lignes — l'arithmétique
+       reste exacte, dans le bon sens : les lignes font le total, jamais
+       l'inverse. */
+    const lineCount = row.courseCount;
+
+    const lines: LandingInvoiceLine[] = Array.from({ length: lineCount }, (_, i) => {
+      const route = ROUTES[(row.number * 3 + i) % ROUTES.length]!;
+      /* Les courses d'une facture précèdent son émission : on les étale sur
+         les jours qui la précèdent, en repartant de la date d'émission. */
+      const scheduledAt = at(now, row.issuedDay - (lineCount - i), 9 + (i % 8), (i % 4) * 15);
+      /* Le prix affiché au client est TTC (c'est ce qu'il paie) ; la ligne
+         de facture s'exprime en HT, comme le tableau du PDF. */
+      const unitExclTax = breakdownFromInclTax(route.priceCents, 'NORMAL').exclTax;
+
+      return {
+        label: `Transport de personnes — ${route.pickup} → ${route.destination}`,
+        pickup: route.pickup,
+        destination: route.destination,
+        scheduledAt,
+        quantity: 1,
+        unitPriceExclTaxCents: unitExclTax,
+      };
+    });
+
+    /* Le total de la facture EST la somme de ses lignes. */
+    const linesExclTax = sumCents(lines.map((l) => l.unitPriceExclTaxCents * l.quantity));
+    const totals = breakdownFromExclTax(linesExclTax, 'NORMAL');
 
     return {
       id: demoId(8, index + 1),
@@ -374,8 +433,12 @@ export function createLandingDemo(now: Date = DEMO_REFERENCE_DATE): LandingDemo 
       clientName: client.company ?? `${client.firstName} ${client.lastName}`,
       status: row.status,
       issuedAt: at(now, row.issuedDay, 11, 0),
-      totalInclTaxCents: breakdown.inclTax,
+      /* Échéance à 30 jours de l'émission — délai de droit commun. */
+      dueAt: at(now, row.issuedDay + 30, 11, 0),
+      clientPhone: client.phone,
+      totalInclTaxCents: totals.inclTax,
       courseCount: row.courseCount,
+      lines,
     };
   });
 

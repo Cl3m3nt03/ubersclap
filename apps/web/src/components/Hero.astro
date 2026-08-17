@@ -19,25 +19,22 @@
  * section interactive adjacente. PAS le tableau de bord : les trois
  * gradients ensemble n'apparaissent QUE dans la section interactive (§7).
  *
- * Fragments (§7, règle 5) : hors de la section interactive, un fragment
- * doit être AUTO-PORTEUR — le hero ne fournit pas le sens d'une valeur nue.
- *  - StatCard teal (CA du mois, absent de l'écran Factures) + ligne de
- *    contexte HORS gradient, encre de page sur surface — contraste 4,5:1 ;
- *  - la course de 14:30 (CourseRow, §5) : se lit toute seule — heure,
- *    client, trajet, prix, statut — et l'écran Factures ne la montre pas.
+ * PAS de fragment flottant autour du cadre. Des valeurs nues posées dans
+ * la gouttière n'ont ni contenant ni relation lisible avec l'écran : elles
+ * lévitent, et une pastille de couleur qui porte un chiffre est un badge
+ * décoratif, pas du contenu. L'information qu'ils portaient (CA, activité)
+ * descend dans la colonne de texte, en preuves alignées sur la ligne de
+ * base — vrai contenu de page, lu dans l'ordre naturel.
  */
 import {
   light,
   formatEuros,
-  formatTime,
-  COURSE_STATUS_LABEL,
-  COURSE_STATUS_TONE,
+  formatDuration,
   INVOICE_STATUS_LABEL,
 } from '@cadance/shared';
 import { createLandingDemo } from '../data/demo';
 import PhoneMockup from './PhoneMockup.astro';
 import PhoneTabBar from './PhoneTabBar.astro';
-import StatCard from './StatCard.astro';
 
 interface Props {
   /** Un seul libellé de CTA primaire dans toute la page (§11). */
@@ -69,11 +66,6 @@ const emittedInvoiceNumber = (() => {
 })();
 const outstandingAfter = agg.outstandingCents + billableTotal;
 
-/* Fragment 2 : la course de 14:30 — l'ancre du jeu de données. */
-const anchorCourse = demo.display.todayCourses.find(
-  (c) => c.scheduledAt.getHours() === 14 && c.scheduledAt.getMinutes() === 30,
-)!;
-
 /* Tokens sémantiques de l'écran CLAIR, figés à la compilation (§4) —
    même mécanique que FeatureTabs. */
 const screenStatusVars = [
@@ -90,20 +82,10 @@ const invoiceToneVar: Record<string, string> = {
   CANCELLED: 'var(--phone-danger)',
 };
 
-/* Le fragment course vit HORS du cadre : tokens de PAGE, qui suivent le
-   thème — pas les tokens figés de l'écran. */
-const pageToneVar: Record<string, string> = {
-  neutral: 'var(--ink-muted)',
-  info: 'var(--indigo)',
-  success: 'var(--success)',
-  warning: 'var(--warning)',
-  danger: 'var(--danger)',
-};
 ---
 
 <section class="hero" aria-labelledby="hero-titre" style={screenStatusVars}>
   <div class="hero-bg" aria-hidden="true">
-    <div class="hero-grid"></div>
     <div class="hero-halo"></div>
   </div>
 
@@ -137,9 +119,29 @@ const pageToneVar: Record<string, string> = {
       <p class="hero-reassurance cascade" style="--step: 3">
         Essai gratuit · Sans carte bancaire · Factures conformes
       </p>
+
+      <!-- Les preuves descendent DANS la colonne, alignées sur la ligne de
+           base : trois valeurs du mois de démonstration, calculées depuis
+           demo.ts. Elles remplacent les fragments qui flottaient autour du
+           cadre — même information, mais lue dans l'ordre naturel du texte,
+           avec un libellé qui la qualifie. -->
+      <dl class="hero-proof cascade" style="--step: 4">
+        <div>
+          <dt>Chiffre d’affaires</dt>
+          <dd>{formatEuros(agg.revenueCents)}</dd>
+        </div>
+        <div>
+          <dt>Courses</dt>
+          <dd>{agg.courseCount}</dd>
+        </div>
+        <div>
+          <dt>Au volant</dt>
+          <dd>{formatDuration(agg.workedMinutes)}</dd>
+        </div>
+      </dl>
     </div>
 
-    <div class="hero-stage cascade" style="--step: 4">
+    <div class="hero-stage cascade" style="--step: 5">
       <div class="hero-phone-wrap">
       <PhoneMockup width="min(280px, 68vw)">
         <div class="hscr" aria-hidden="true">
@@ -177,34 +179,6 @@ const pageToneVar: Record<string, string> = {
           <PhoneTabBar active="facturation" />
         </div>
       </PhoneMockup>
-
-      <div class="hero-orbit" aria-hidden="true">
-        <!-- Fragment 1 (§7 règle 5) : CA du mois, absent de l'écran
-             Factures. Auto-porteur : la valeur vit sur le gradient (3:1
-             grand texte), la ligne de contexte vit HORS gradient — encre
-             de page sur surface, 4,5:1. -->
-        <div class="hero-fragment hero-frag-high">
-          <div class="hero-frag-stat">
-            <StatCard placement="orbit" tone="teal" value={formatEuros(agg.revenueCents)} />
-            <span class="hero-frag-caption">de chiffre d’affaires ce mois-ci</span>
-          </div>
-        </div>
-        <!-- Fragment 2 : la course de 14:30 (CourseRow, §5) — se lit toute
-             seule, et l'écran Factures ne la montre pas. -->
-        <div class="hero-fragment hero-frag-low">
-          <div class="hero-frag-course">
-            <span class="hero-frag-course-time">{formatTime(anchorCourse.scheduledAt)}</span>
-            <span class="hero-frag-course-main">
-              <strong>{anchorCourse.client.firstName} {anchorCourse.client.lastName}</strong>
-              <em>{anchorCourse.pickup.split(',')[0]} → {anchorCourse.destination.split(',')[0]}</em>
-            </span>
-            <span class="hero-frag-course-right">
-              <strong>{formatEuros(anchorCourse.priceCents)}</strong>
-              <i style={`color: ${pageToneVar[COURSE_STATUS_TONE[anchorCourse.status]]};`}>{COURSE_STATUS_LABEL[anchorCourse.status]}</i>
-            </span>
-          </div>
-        </div>
-      </div>
       </div>
     </div>
   </div>
@@ -228,23 +202,12 @@ const pageToneVar: Record<string, string> = {
     padding: var(--section-y) 0;
   }
 
-  /* ---- Fond : grille + halo, hero uniquement (§5). ---- */
+  /* ---- Fond : halo seul, hero uniquement (§5). ---- */
 
   .hero-bg {
     position: absolute;
     inset: 0;
     pointer-events: none;
-  }
-
-  .hero-grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(var(--border) 1px, transparent 1px),
-      linear-gradient(90deg, var(--border) 1px, transparent 1px);
-    background-size: 40px 40px;
-    opacity: 0.4;
-    mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, black, transparent);
   }
 
   .hero-halo {
@@ -259,7 +222,11 @@ const pageToneVar: Record<string, string> = {
     margin: 0 auto;
     padding: 0 var(--pad-inline);
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(280px, 5fr);
+    /* Colonne de scène FIXE (--stage-col) : les trois téléphones de la page
+       — hero, onglets, hors-ligne — partagent la même grille, donc le même
+       axe vertical. Avec des fractions différentes ils atterrissaient à 136,
+       64 et 136px du bord droit : trois positions pour un même objet. */
+    grid-template-columns: minmax(0, 1fr) var(--stage-col);
     gap: var(--block-gap);
     align-items: center;
   }
@@ -407,170 +374,70 @@ const pageToneVar: Record<string, string> = {
     color: var(--ink-faint);
   }
 
-  /* ---- Scène : mockup + 2 fragments qui GRAVITENT (§8). ---- */
+  /* ---- Preuves : trois valeurs du mois, dans la colonne de texte. ---- */
 
-  /* Le cadre se cale à GAUCHE de sa colonne : la place à droite appartient
-     au fragment, qui reste donc dans la grille de 1200px au lieu de la
-     déborder (§7 — ne pas chercher à remplir la largeur avec le téléphone). */
-  .hero-stage {
-    justify-self: start;
-  }
-
-  /* L'orbite s'ancre sur le CADRE lui-même (comme .ft-phone-wrap dans la
-     section interactive) : les fragments mordent le bezel, jamais la
-     colonne de texte, jamais coupés par le conteneur. */
-  .hero-phone-wrap {
-    position: relative;
-    width: fit-content;
-  }
-
-  .hero-orbit {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .hero-fragment {
-    position: absolute;
-    width: max-content;
-  }
-
-  /* Sans carte blanche, plus rien n'arrête le texte : les fragments
-     démarrent APRÈS le bord droit du cadre (aucun chevauchement du bezel,
-     sinon la légende passerait sous le téléphone qui est au-dessus). */
-  .hero-frag-high,
-  .hero-frag-low { left: calc(100% + 8px); }
-
-  /* L'ombre ne porte plus que sur la StatCard (le seul objet du fragment) :
-     sans carte blanche, une ombre sur du texte nu le salirait. */
-  .hero-frag-stat :global(.statcard) {
-    filter: drop-shadow(0 12px 24px color-mix(in srgb, var(--ink) 12%, transparent));
-  }
-
-  /* Collés au cadre (§8) : ils mordent le bezel (10px) et rien d'autre —
-     jamais le contenu de l'écran, jamais la colonne de texte, jamais
-     coupés par le conteneur. Les deux sortent du MÊME côté (droite) : une
-     seule diagonale de lecture titre → écran → fragments, au lieu de deux
-     directions opposées qui tirent l'œil hors du cadre. */
-  .hero-frag-high { top: 12%; }
-
-  .hero-frag-low { bottom: 12%; }
-
-  /* Le CourseRow est large : dans l'orbite il se compacte pour tenir dans
-     la gouttière (le trajet complet reste lisible dans l'écran de l'app). */
-  /* Dans la gouttière (210px, largeur de la StatCard au-dessus), le
-     CourseRow se recompose en deux lignes plutôt que de tronquer un
-     libellé : heure + prix, puis client + statut. Toutes les données
-     restent lisibles (§7 — la boîte épouse son contenu). */
-  .hero-frag-low .hero-frag-course {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: baseline;
-    column-gap: 10px;
-    row-gap: 2px;
-    width: 199px;
-  }
-
-  .hero-frag-low .hero-frag-course-main { grid-column: 1 / -1; order: 2; }
-  .hero-frag-low .hero-frag-course-time { order: 0; }
-  .hero-frag-low .hero-frag-course-right {
-    order: 1;
+  .hero-proof {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
-    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 4px 0 0;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
   }
 
-  .hero-frag-low .hero-frag-course em { display: none; }
-
-  /* Sous 1200px la gouttière droite ne suffit plus : les fragments
-     s'empilent au-dessus et au-dessous du cadre, centrés, mordant le
-     bezel — jamais coupés, jamais sur le texte. */
-  @media (max-width: 1199px) {
-    .hero-stage { justify-self: center; }
-
-    /* Empilés hors du cadre, avec un écart franc : sans carte, un texte
-       qui mord le bezel passerait sous le téléphone. */
-    .hero-frag-high {
-      left: 50%;
-      top: 0;
-      transform: translate(-50%, calc(-100% - 16px));
-    }
-
-    .hero-frag-low {
-      left: 50%;
-      bottom: 0;
-      transform: translate(-50%, calc(100% + 16px));
-    }
-
-    .hero-frag-low .hero-frag-course em { display: block; }
-  }
-
-  /* Fragment 1 : StatCard + légende HORS gradient (§7 règle 5) — la valeur
-     tient le 3:1 grand texte sur le gradient, le contexte tient le 4,5:1
-     en encre de page. PAS de carte blanche autour : la StatCard est déjà
-     un objet, une seconde boîte doublait le contenant. La légende se pose
-     nue sur le fond de page. */
-  .hero-frag-stat {
-    display: grid;
-    gap: 10px;
-    /* 199px = largeur intrinsèque de la StatCard d'orbite (valeur 28px
-       minimum, §9) : c'est elle qui fixe la colonne, le CourseRow s'aligne
-       dessus. La réduire couperait le montant. */
-    width: 199px;
-  }
-
-  .hero-frag-caption {
-    font-size: var(--text-label);
-    font-weight: var(--weight-semibold);
-    color: var(--ink-muted);
-  }
-
-  /* Fragment 2 : CourseRow auto-porteur — heure, client, prix, statut,
-     posé nu lui aussi. Tokens de page (il vit hors du cadre). */
-  .hero-frag-course {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .hero-frag-course-time {
-    font-size: var(--text-label);
-    font-weight: var(--weight-extra);
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
-    flex: none;
-  }
-
-  .hero-frag-course-main,
-  .hero-frag-course-right {
+  .hero-proof > div {
     display: grid;
     gap: 2px;
+    padding-right: clamp(24px, 3vw, 40px);
   }
 
-  .hero-frag-course-main { min-width: 0; flex: 1; }
-  .hero-frag-course-right { justify-items: end; flex: none; }
-
-  .hero-frag-course strong {
-    font-size: var(--text-label);
-    font-weight: var(--weight-bold);
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
+  .hero-proof > div + div {
+    padding-left: clamp(24px, 3vw, 40px);
+    border-left: 1px solid var(--border);
   }
 
-  .hero-frag-course em {
-    font-style: normal;
+  .hero-proof dt {
     font-size: var(--text-micro);
-    color: var(--ink-muted);
-  }
-
-  .hero-frag-course i {
-    font-style: normal;
-    font-size: 10px;
     font-weight: var(--weight-extra);
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
   }
+
+  .hero-proof dd {
+    margin: 0;
+    font-size: var(--scale-title);
+    font-weight: var(--weight-extra);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  /* Sous 640px trois colonnes ne tiennent pas : les blocs s'empilent en
+     lignes libellé/valeur, sans séparateur vertical qui pendrait dans le
+     vide. */
+  @media (max-width: 639px) {
+    .hero-proof {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px 20px;
+    }
+
+    .hero-proof > div,
+    .hero-proof > div + div {
+      padding: 0;
+      border-left: 0;
+    }
+
+    .hero-proof > div:first-child { grid-column: 1 / -1; }
+  }
+
+  /* ---- Scène : le cadre, centré dans sa colonne. ---- */
+
+  .hero-stage { justify-self: center; }
+
+  .hero-phone-wrap { width: fit-content; }
 
   /* ---- Écran Factures reconstruit (données demo.ts). ---- */
 
@@ -707,8 +574,5 @@ const pageToneVar: Record<string, string> = {
   }
 
   @media (max-width: 767px) {
-    /* Fragments cachés sur téléphone — cohérent avec la section
-       interactive (§7) : l'écran porte tout. */
-    .hero-fragment { display: none; }
   }
 </style>

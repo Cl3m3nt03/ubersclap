@@ -19,10 +19,15 @@
       <h2 class="how-h2" id="how-titre">Une saisie, tout suit</h2>
     </header>
 
-    <!-- La ligne de trajet (§5) : UNE seule ligne continue traverse les
-         trois étapes — point plein au départ de la 1re, tirets sans
-         interruption, anneau d'arrivée à la FIN de la 3e. Verticale et
-         toujours continue en pile mobile. Elle raconte une course. -->
+    <!-- La ligne de trajet (§5). Elle n'a plus ses propres tirets : la
+         ROUTE de fond (index.astro) traverse cette section exactement à
+         cette hauteur, et les deux traits se superposaient — on voyait
+         deux lignes parallèles décalées de quelques pixels.
+
+         Restent les deux repères qui portent le sens : point plein au
+         départ de la 1re étape, anneau d'arrivée à la fin de la 3e. La
+         route les relie. En pile mobile, où la route est masquée, les
+         tirets reviennent : sans eux les deux repères flotteraient. -->
     <div class="how-route">
       <div class="how-line" aria-hidden="true">
         <span class="how-dot-start"></span>
@@ -110,9 +115,14 @@
 
   .how-dashes {
     flex: 1;
-    border-top: 2px dashed color-mix(in srgb, var(--indigo) 35%, transparent);
+    /* PAS de tirets en desktop : la route de fond passe exactement à cette
+       hauteur (mesuré : les deux à y=2930) et les deux traits se
+       chevauchaient. L'espace reste, il tient les deux repères écartés. */
   }
 
+  /* L'anneau d'ARRIVÉE, à la fin de la 3e étape (§5). Sa règle avait
+     disparu avec le nettoyage du bloc voiture : il était rendu à 0×0 px,
+     donc invisible — la ligne n'avait plus de destination. */
   .how-dot-end {
     flex: none;
     width: 14px;
@@ -120,6 +130,11 @@
     border-radius: 999px;
     border: 3px solid var(--indigo);
   }
+
+  /* La ligne reste un simple trait : la voiture qui la parcourait a été
+     retirée au profit de CELLE de la route de fond (index.astro), qui
+     traverse cette même ligne en descendant la page. Une seule voiture
+     sur le site. */
 
   .how-steps {
     list-style: none;
@@ -189,5 +204,6 @@
     }
 
     .how-steps { grid-template-columns: 1fr; }
+
   }
 </style>

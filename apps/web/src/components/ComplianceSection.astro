@@ -26,7 +26,13 @@
  *    (profil minimum) » est exact ; « PDF/A-3 » ou « conforme Factur-X »
  *    seraient faux — ne jamais les écrire.
  */
-import { light, formatEuros, breakdownFromInclTax, VAT_REGIME_LABEL } from '@cadance/shared';
+import {
+  light,
+  formatEuros,
+  formatShortDate,
+  breakdownFromInclTax,
+  VAT_REGIME_LABEL,
+} from '@cadance/shared';
 import { createLandingDemo } from '../data/demo';
 
 const demo = createLandingDemo();
@@ -35,6 +41,33 @@ const demo = createLandingDemo();
    par le helper de shared, jamais écrits. */
 const invoice = [...demo.display.invoices].reverse()[0]!;
 const breakdown = breakdownFromInclTax(invoice.totalInclTaxCents, 'NORMAL');
+
+/* Le tableau de lignes du PDF réel. Les montants viennent de la fixture et
+   se somment EXACTEMENT au Total HT.
+
+   L'aperçu n'en montre que les QUATRE premières. Les sept lignes complètes
+   donnaient un document de 1 007px — plus haut qu'un écran de portable, à
+   faire défiler pour atteindre les totaux. Ce qu'il faut prouver ici, c'est
+   qu'une facture groupe plusieurs courses détaillées ; quatre lignes le
+   disent, et le pied de liste annonce le reste sans le dérouler. */
+const VISIBLE_LINES = 4;
+const lines = invoice.lines.slice(0, VISIBLE_LINES);
+const hiddenCount = invoice.lines.length - lines.length;
+
+/* Un trajet raccourci pour l'aperçu : le PDF imprime l'adresse complète et
+   la fait passer à la ligne, la carte web n'en a pas la place. On coupe au
+   nom du lieu, avant le code postal — l'information reste vraie.
+
+   Les toponymes parisiens portent en plus un préfixe générique
+   (« Place de la », « Avenue des », « Gare de »…) qui mange la moitié de
+   la colonne sans rien apprendre : « Place de la République » se lit
+   « République ». C'est ce qui permet à chaque course de tenir sur UNE
+   ligne, et donc au document de rester compact. */
+const shortPlace = (place: string) =>
+  place
+    .split(',')[0]!
+    .replace(/^(?:Place (?:de la |du |des )?|Avenue (?:des |de la |du )?|Rue (?:des |de la |du )?|Carrefour de l’|Esplanade des |Parc des |Musée du |Hôtel |Porte de )/i, '')
+    .trim();
 
 /* En page sombre le PDF reste un document CLAIR — comme l'écran du
    téléphone (§4) : c'est un objet, pas une surface d'interface. Tokens
@@ -66,13 +99,65 @@ const pdfVars = [
           <span class="comp-pdf-title">FACTURE</span>
           <span class="comp-pdf-number">{invoice.invoiceNumber}</span>
         </div>
-        <!-- Émetteur fictif : numéros visiblement factices (zéros), comme
-             le SIRET — on ne fabrique pas un numéro de registre plausible. -->
-        <div class="comp-pdf-issuer">
-          <span>Julien Moreau — VTC n° EVTC000000000</span>
-          <span>SIRET 000 000 000 00000</span>
+        <!-- Émetteur ET client, comme le PDF (:70-108) : deux blocs en
+             vis-à-vis. L'aperçu n'avait que l'émetteur, ce qui donnait un
+             document sans destinataire.
+             Numéros visiblement factices (zéros) : on ne fabrique pas un
+             numéro de registre VTC ni un SIRET plausibles. -->
+        <div class="comp-pdf-parties">
+          <div class="comp-pdf-party">
+            <span class="comp-pdf-name">Julien Moreau</span>
+            <span>VTC n° EVTC000000000</span>
+            <span>SIRET 000 000 000 00000</span>
+          </div>
+          <div class="comp-pdf-party comp-pdf-party-right">
+            <span class="comp-pdf-label">Facturé à</span>
+            <span class="comp-pdf-name">{invoice.clientName}</span>
+            <span>{invoice.clientPhone}</span>
+          </div>
         </div>
-        <hr class="comp-rule" />
+        <!-- Dates d'émission et d'échéance (:113-127). -->
+        <div class="comp-pdf-dates">
+          <span>Date d’émission : {formatShortDate(invoice.issuedAt)}</span>
+          <span>Échéance : {formatShortDate(invoice.dueAt)}</span>
+        </div>
+        <!-- Le tableau de lignes (:131-176) : c'est le corps du document,
+             et c'est ce qui manquait. Une course = une ligne. -->
+        <table class="comp-pdf-table">
+          <thead>
+            <tr>
+              <th scope="col">Description</th>
+              <th scope="col" class="comp-date">Date</th>
+              <th scope="col" class="comp-num">Qté</th>
+              <th scope="col" class="comp-num">P.U. HT</th>
+              <th scope="col" class="comp-num">Total HT</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((line) => (
+              <tr>
+                <td>
+                  <span class="comp-pdf-trip">
+                    {shortPlace(line.pickup)} <span class="comp-arrow">→</span> {shortPlace(line.destination)}
+                  </span>
+                </td>
+                <td class="comp-date">{formatShortDate(line.scheduledAt)}</td>
+                <td class="comp-num">{line.quantity}</td>
+                <td class="comp-num">{formatEuros(line.unitPriceExclTaxCents, { symbol: false })}</td>
+                <td class="comp-num">
+                  {formatEuros(line.unitPriceExclTaxCents * line.quantity, { symbol: false })}
+                </td>
+              </tr>
+            ))}
+            {hiddenCount > 0 && (
+              <tr class="comp-more">
+                <td colspan="5">
+                  + {hiddenCount} autres courses sur cette facture
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
         <div class="comp-pdf-lines">
           <span class="comp-line"><em>Total HT</em><strong>{formatEuros(breakdown.exclTax)}</strong></span>
           <span class="comp-line"><em>TVA 10 %</em><strong>{formatEuros(breakdown.tax)}</strong></span>
@@ -89,15 +174,15 @@ const pdfVars = [
       <ul class="comp-args">
         <li>
           <strong>Numérotation continue, sans trou</strong>
-          <span>Le compteur annuel est verrouillé à chaque émission : deux factures ne peuvent pas se disputer un numéro, et il ne manque jamais un maillon dans la série.</span>
+          <span>Le compteur est verrouillé à chaque émission : jamais deux fois le même numéro, jamais un maillon manquant.</span>
         </li>
         <li>
           <strong>Une facture émise ne bouge plus</strong>
-          <span>Montants et coordonnées sont figés au moment de l’émission. Changez de raison sociale : vos anciennes factures restent exactes.</span>
+          <span>Montants et coordonnées figés à l’émission. Changez de raison sociale : les anciennes restent exactes.</span>
         </li>
         <li>
           <strong>TVA 10 % ou franchise en base</strong>
-          <span>Le régime pilote le calcul et les mentions — dont « TVA non applicable, art. 293 B du CGI » pour la franchise.</span>
+          <span>Le régime pilote le calcul et les mentions, dont l’article 293 B du CGI.</span>
         </li>
         <li>
           <strong>Registre VTC sur chaque facture</strong>
@@ -105,7 +190,7 @@ const pdfVars = [
         </li>
         <li>
           <strong>Lisible par les machines</strong>
-          <span>Chaque PDF embarque un XML Factur-X en pièce jointe (profil minimum) : numéro, dates, émetteur, montants lisibles par une machine.</span>
+          <span>Un XML Factur-X est joint au PDF, prêt pour la facturation électronique.</span>
         </li>
       </ul>
     </div>
@@ -148,19 +233,31 @@ const pdfVars = [
     max-width: 56ch;
   }
 
-  /* Panneau crème — section de démonstration produit (§4). */
   .comp-panel {
-    background: var(--panel);
-    border: 1px solid var(--panel-edge);
-    border-radius: var(--r-xl);
-    padding: clamp(24px, 4vw, 56px);
+    /* PAS de panneau : le document se pose sur la page. La boîte crème
+       ajoutait un contenant autour d'un contenant (le PDF a déjà son
+       cadre) et enfermait la section au lieu de la relier aux voisines. */
     display: grid;
+    /* Le document tient la GAUCHE, les arguments la droite.
+
+       Le hero et la section interactive posent tous deux leur téléphone à
+       droite. En plaçant le document à gauche, la page alterne
+       droite → droite → gauche au lieu d'aligner trois visuels sur le même
+       axe — c'est ce qui donnait l'impression de redite. */
     grid-template-columns: minmax(320px, 6fr) 6fr;
     gap: var(--block-gap);
     /* Le panneau épouse son contenu (§5) : la colonne courte se centre,
-       le vide ne s'accumule pas en bas. */
+       le vide ne s'accumule pas en bas. Le document fait maintenant 1 007px
+       contre 492px pour les arguments — les centrer garde les deux masses
+       sur un même axe optique plutôt que d'empiler 515px de blanc en bas
+       de la colonne courte. */
     align-items: center;
   }
+
+  /* Placement explicite, DOM inchangé : l'aperçu reste annoncé après les
+     arguments à la lecture, et le document garde son ordre de source. */
+  .comp-pdf { grid-column: 1; grid-row: 1; }
+  .comp-args { grid-column: 2; grid-row: 1; }
 
   /* ---- L'aperçu du PDF : blanc, encre, filets, UNE touche d'indigo. ---- */
 
@@ -170,18 +267,79 @@ const pdfVars = [
   .comp-pdf {
     margin: 0;
     background: var(--pdf-surface);
+    /* UNE FEUILLE, PAS UNE CARTE.
+
+       Trois détails trahissaient l'interface web : des coins arrondis à
+       16px, une ombre diffuse de carte flottante, et un ratio de 1,24
+       quand une page A4 vaut 1,41. Le générateur réel produit un
+       595×842pt avec 50pt de marge (invoice-pdf.service.ts:22-23) — du
+       papier, pas un composant.
+
+       Coins quasi vifs (2px, juste de quoi éviter l'angle mathématique),
+       et une ombre PORTÉE : une feuille posée sur une table projette une
+       ombre courte et contrastée sous elle, pas un halo centré. */
     border: 1px solid var(--pdf-border);
-    border-radius: var(--r-md);
-    box-shadow: var(--shadow-lift);
-    padding: clamp(28px, 3.4vw, 48px);
+    border-radius: 2px;
+    box-shadow:
+      0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent),
+      0 8px 24px -8px color-mix(in srgb, var(--ink) 18%, transparent);
+    /* Marge de document, pas de carte web. */
+    /* La marge du PDF réel : 50pt sur 595 de large, soit 8,4 % de la
+       largeur de page. On la reproduit en proportion. */
+    padding: 8.4% 8.4% 7%;
     display: grid;
-    gap: 22px;
+    gap: 14px;
     font-variant-numeric: tabular-nums;
-    aspect-ratio: 210 / 260;
+    /* PROPORTION A4 — c'est elle qui fait lire « page ».
+
+       Le contenu ne remplit pas toute la feuille, et c'est normal : une
+       facture de sept lignes laisse du blanc en bas d'un A4. C'est même
+       ce blanc qui signale le papier — un bloc qui s'arrête pile sous son
+       dernier mot est une carte, pas un document.
+
+       `aspect-ratio` + `height: auto` : la page tient sa proportion mais
+       s'allonge si le contenu la dépasse. Un `min-height: 100cqw * 1.414`
+       était faux — l'élément déclare lui-même `container-type`, donc
+       `cqw` s'y résolvait de façon circulaire et produisait une page de
+       2 036px de haut (mesuré).
+
+       Le rapport retenu n'est pas l'A4 strict (1,414) mais 1,30 : à
+       1,414 le contenu s'arrêtait aux deux tiers et laissait un tiers de
+       page vide, ce qui se lisait comme un bug de mise en page plutôt que
+       comme une marge. 1,30 garde le format portrait — donc la lecture
+       « page » — avec une marge basse crédible. */
+    aspect-ratio: 1 / 1.3;
+    height: auto;
     align-content: start;
-    max-width: 540px;
+    /* Le tableau a besoin de largeur pour que les trajets tiennent sur UNE
+       ligne : c'est la largeur qui évite la hauteur. Plus étroit, chaque
+       course se cassait en deux et le document repartait vers le bas. */
+    max-width: 620px;
     width: 100%;
     justify-self: center;
+    /* NOTE — le PDF réel est composé en Helvetica
+       (invoice-pdf.service.ts:52-53), ce qui donnerait à l'aperçu
+       l'aspect d'un document plutôt que d'un écran. Mais le §3 impose
+       « famille unique : Plus Jakarta Sans, aucune seconde famille »,
+       et « seconde famille de police » figure dans les interdits du §15.
+       On reste donc en Plus Jakarta : c'est la composition et la matière
+       qui font le document, pas un changement de fonte. */
+
+    /* L'ÉCHELLE DU DOCUMENT — ce qui reste le plus visible.
+
+       Le rapport texte/page distingue une feuille d'un écran : sur un A4,
+       le corps fait 9pt pour 495pt de justification, soit 1,8 %. L'aperçu
+       en était à 2,84 % (mesuré) — la densité d'une interface, pas d'un
+       imprimé. Le texte paraissait trop gros pour sa page.
+
+       On définit donc une unité PROPRE au document, en pourcentage de sa
+       largeur : le corps suit la page au lieu de suivre l'écran, comme
+       une échelle typographique d'impression. Les tailles internes s'y
+       réfèrent (--doc-*), les tokens de la page ne bougent pas. */
+    container-type: inline-size;
+    --doc-body: clamp(8.5px, 2.05cqw, 10.5px);
+    --doc-small: clamp(7.5px, 1.85cqw, 9.5px);
+    --doc-strong: clamp(10px, 2.5cqw, 13px);
   }
 
   .comp-pdf-head {
@@ -192,25 +350,181 @@ const pdfVars = [
   }
 
   .comp-pdf-title {
-    font-size: var(--text-body);
-    font-weight: var(--weight-extra);
-    letter-spacing: 0.12em;
+    /* Le PDF réel pose « FACTURE » en 26pt gras contre un numéro en 14pt
+       (invoice-pdf.service.ts:61-67) : c'est le MOT qui domine, pas le
+       numéro. L'aperçu avait inversé la hiérarchie — un petit label gris
+       à côté d'un gros numéro indigo, composition d'en-tête d'application.
+       On rétablit le rapport du document. */
+    font-size: clamp(18px, 4.6cqw, 26px);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.01em;
     color: var(--pdf-ink);
+    line-height: 1;
   }
 
   /* LA touche d'indigo — la seule (§8). */
   .comp-pdf-number {
-    font-size: var(--scale-title);
-    font-weight: var(--weight-extra);
+    font-size: var(--doc-strong);
+    font-weight: var(--weight-bold);
     color: var(--pdf-indigo);
   }
 
-  .comp-pdf-issuer,
   .comp-pdf-mentions {
     display: grid;
     gap: 5px;
-    font-size: var(--text-label);
+    font-size: var(--doc-small);
     color: var(--pdf-ink-muted);
+  }
+
+  /* Les mentions suivent les totaux, sans être poussées au bas de la
+     feuille : collées en pied, elles ouvraient un tiers de page blanche
+     au milieu du document. Sur le PDF réel elles s'enchaînent juste après
+     les totaux (invoice-pdf.service.ts:205-213), et le blanc restant est
+     la marge basse — en dessous, pas au milieu. */
+
+  /* ---- Émetteur et client, en vis-à-vis comme sur le PDF. ---- */
+
+  .comp-pdf-parties {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .comp-pdf-party {
+    display: grid;
+    gap: 4px;
+    font-size: var(--doc-small);
+    color: var(--pdf-ink-muted);
+    min-width: 0;
+  }
+
+  .comp-pdf-party-right { text-align: right; }
+
+  .comp-pdf-name {
+    font-size: var(--doc-body);
+    font-weight: var(--weight-bold);
+    color: var(--pdf-ink);
+  }
+
+  .comp-pdf-label {
+    font-size: var(--doc-small);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--pdf-ink-muted);
+  }
+
+  .comp-pdf-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    font-size: var(--doc-small);
+    color: var(--pdf-ink);
+  }
+
+  /* ---- Le tableau des courses : le corps du document. ---- */
+
+  .comp-pdf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--doc-body);
+    /* Les colonnes de chiffres ne bougent pas d'une ligne à l'autre. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  .comp-pdf-table th {
+    font-size: var(--doc-small);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--pdf-ink-muted);
+    text-align: left;
+    padding: 0 0 8px;
+    border-bottom: 1px solid var(--pdf-border);
+    white-space: nowrap;
+  }
+
+  /* Sous 360px, les en-têtes en nowrap imposaient à la page une largeur
+     minimale de 347px (mesuré) alors que le tableau n'en occupait que 272 :
+     un tableau ne peut pas se réduire en deçà du contenu insécable de ses
+     colonnes. « P.U. HT » et « Total HT » se replient donc sur deux lignes,
+     et les colonnes de chiffres reprennent leur largeur naturelle. */
+  @media (max-width: 360px) {
+    .comp-pdf-table th { white-space: normal; }
+    .comp-pdf-table th.comp-num,
+    .comp-pdf-table td.comp-num { padding-left: 8px; }
+  }
+
+  /* Sur mobile, Date, Qté et P.U. HT sortent du tableau : une course
+     facturée a toujours une quantité de 1, et son prix unitaire égale alors
+     le total de la ligne — trois colonnes pour une seule information utile,
+     au prix de libellés hachés sur trois lignes. On garde le trajet et son
+     montant ; le détail complet reste sur le PDF réel. */
+  @media (max-width: 640px) {
+    .comp-pdf-table :is(th, td):nth-child(2),
+    .comp-pdf-table :is(th, td):nth-child(3),
+    .comp-pdf-table :is(th, td):nth-child(4) { display: none; }
+  }
+
+  .comp-pdf-table td {
+    padding: 7px 0;
+    color: var(--pdf-ink);
+    vertical-align: top;
+    /* Filet très fin entre les courses, comme une vraie ligne comptable. */
+    border-bottom: 1px solid color-mix(in srgb, var(--pdf-border) 55%, transparent);
+  }
+
+  .comp-pdf-table tbody tr:last-child td { border-bottom: 0; }
+
+  /* Les trois colonnes de chiffres, calées à droite et au plus étroit. */
+  .comp-num { text-align: right; white-space: nowrap; }
+  .comp-pdf-table th.comp-num,
+  .comp-pdf-table td.comp-num { padding-left: 14px; width: 1%; }
+
+  .comp-pdf-trip {
+    display: block;
+    font-weight: var(--weight-medium);
+    color: var(--pdf-ink);
+    /* UNE ligne par course : c'est ce qui tient la hauteur du document.
+       Un trajet cassé en deux ajoute 19px à chaque rangée. Au-delà de la
+       place disponible, on coupe proprement plutôt que de replier — le
+       trajet reste identifiable par son point de départ. */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* La colonne Description absorbe la place restante et se laisse réduire :
+     sans min-width: 0, une cellule de tableau refuse de passer sous la
+     largeur de son contenu et l'ellipse ne se déclenche jamais. */
+  .comp-pdf-table td:first-child { max-width: 0; width: 100%; }
+  .comp-pdf-table td:first-child .comp-pdf-trip { min-width: 0; }
+
+  /* La flèche du trajet, plus discrète que les noms de lieux. */
+  .comp-arrow { color: var(--pdf-ink-muted); }
+
+  /* La date passe en colonne : répétée sous chaque trajet, « Transport de
+     personnes · JJ/MM/AAAA » ajoutait une seconde ligne à chacune des sept
+     rangées — 61px par course au lieu de 30. La nature de la prestation est
+     déjà dite par le titre de la section. */
+  .comp-date {
+    white-space: nowrap;
+    padding-left: 20px;
+    width: 1%;
+    color: var(--pdf-ink-muted);
+  }
+
+  .comp-pdf-table th.comp-date { color: var(--pdf-ink-muted); }
+
+  /* Le pied de liste : dit ce qui n'est pas déroulé. */
+  .comp-more td {
+    padding-top: 10px;
+    /* Même échelle que le document, sinon cette seule ligne ressort en
+       corps de page au milieu d'un imprimé. */
+    font-size: var(--doc-small);
+    font-style: italic;
+    color: var(--pdf-ink-muted);
+    border-bottom: 0;
   }
 
   .comp-rule {
@@ -220,19 +534,31 @@ const pdfVars = [
     margin: 0;
   }
 
-  .comp-pdf-lines { display: grid; gap: 12px; }
+  /* Les totaux occupent la MOITIÉ DROITE, comme sur le PDF réel : le
+     générateur les cale à x=340 sur 595 de page et ne tire son filet que
+     de 340 au bord (invoice-pdf.service.ts:180-201). Étalés sur toute la
+     largeur, avec le libellé à gauche et le montant à l'extrême droite,
+     ils se lisaient comme les lignes d'un récapitulatif de panier. */
+  .comp-pdf-lines {
+    display: grid;
+    gap: 8px;
+    width: 58%;
+    margin-left: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--pdf-border);
+  }
 
   .comp-line {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    font-size: var(--text-body);
+    font-size: var(--doc-body);
     color: var(--pdf-ink-muted);
   }
 
   .comp-line strong { color: var(--pdf-ink); font-weight: var(--weight-bold); }
   .comp-line em { font-style: normal; }
-  .comp-line-total { font-size: var(--text-title); }
+  .comp-line-total { font-size: var(--doc-strong); }
   .comp-line-total strong { font-weight: var(--weight-extra); }
 
   /* ---- Les arguments tracés. ---- */
@@ -242,7 +568,7 @@ const pdfVars = [
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 20px;
+    gap: 24px;
   }
 
   .comp-args li {
@@ -282,5 +608,8 @@ const pdfVars = [
 
   @media (max-width: 1023px) {
     .comp-panel { grid-template-columns: 1fr; }
+    /* Empilés, on revient à l'ordre du DOM : le document d'abord. */
+    .comp-pdf { grid-column: 1; grid-row: 1; }
+    .comp-args { grid-column: 1; grid-row: 2; }
   }
 </style>

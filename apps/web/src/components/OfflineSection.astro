@@ -85,7 +85,9 @@ const screenVars = [
         <!-- Écran AGENDA (ADR-011 point 4 : créer une course est ce qui
              marche vraiment hors réseau). Le bandeau vit dans le cadre
              (§6), et la course de 14:30 apparaît au temps 2. -->
-        <PhoneMockup width="min(250px, 66vw)">
+        <!-- Même largeur que les deux autres cadres de la page : trois
+             tailles pour un même objet cassaient l'enchaînement. -->
+        <PhoneMockup width="min(280px, 68vw)">
           <div class="oscr" aria-hidden="true">
             <div class="oscr-banners">
               <span class="ob ob-1 ob-banner ob-warning">
@@ -176,8 +178,14 @@ const screenVars = [
 </section>
 
 <style>
+  /* Le crème passe du panneau à la SECTION : au lieu d'une boîte posée au
+     milieu du blanc, la page alterne des bandes pleine largeur. C'est la
+     respiration qui relie les blocs — l'œil lit une suite, pas une pile
+     d'îlots. */
   .offline {
     padding: var(--section-y) 0;
+    background: var(--panel);
+    border-block: 1px solid var(--panel-edge);
   }
 
   .offline-inner {
@@ -185,8 +193,27 @@ const screenVars = [
     margin: 0 auto;
     padding: 0 var(--pad-inline);
     display: grid;
+    /* Deux colonnes : le titre et l'argument tiennent la gauche, la
+       démonstration la droite. Empilés, ils étiraient la section à 1 095px
+       pour un ratio d'encre de 0,137 — la moitié de la FAQ. */
+    /* La scène tient la DROITE, le texte la gauche.
+
+       Le hero et la section interactive posent leur téléphone à droite ;
+       Conformité, qui s'intercale désormais entre eux et cette section,
+       pose son document à GAUCHE. C'est cette alternance qui casse la
+       colonne de téléphones alignés au même pixel — pas une inversion
+       de plus ici, qui remettrait deux visuels de gauche côte à côte.
+       La page lit droite → droite → gauche → droite. */
+    grid-template-columns: minmax(0, 1fr) var(--stage-col);
+    align-items: center;
     gap: var(--block-gap);
   }
+
+  /* Placement EXPLICITE plutôt qu'un reorder du DOM : l'ordre du document
+     reste titre → démonstration, donc la lecture au clavier et au lecteur
+     d'écran annonce toujours la section avant son illustration. */
+  .offline-head { grid-column: 1; grid-row: 1; }
+  .offline-panel { grid-column: 2; grid-row: 1; }
 
   .offline-head {
     display: grid;
@@ -219,20 +246,14 @@ const screenVars = [
     max-width: 52ch;
   }
 
-  /* Panneau crème — section de démonstration produit (§4). */
+  /* PAS de panneau : le téléphone se pose directement sur la page, comme
+     dans le hero et la section interactive. La boîte crème enfermait la
+     démonstration dans un rectangle et coupait la section du reste — la
+     continuité du fond est ce qui relie les blocs entre eux. */
   .offline-panel {
-    background: var(--panel);
-    border: 1px solid var(--panel-edge);
-    border-radius: var(--r-xl);
-    padding: clamp(24px, 3vw, 40px);
     display: grid;
-    /* Une seule colonne : le téléphone porte la démonstration, la légende
-       se pose dessous. Le texte ne double plus l'animation. */
     justify-items: center;
     gap: 24px;
-    /* Le panneau épouse son contenu (§5) : il ne s'étire pas sur toute la
-       largeur du container pour un objet de 250px. */
-    width: fit-content;
     justify-self: center;
   }
 
@@ -516,4 +537,14 @@ const screenVars = [
     .ob-spin { animation: none; }
   }
 
+  /* Sous 1023px la démonstration passe sous le texte : deux colonnes ne
+     tiennent plus sans écraser la mesure du paragraphe. */
+  @media (max-width: 1023px) {
+    .offline-inner { grid-template-columns: minmax(0, 1fr); }
+    .offline-panel { justify-self: center; }
+    /* Le placement explicite de l'inversion desktop est annulé : empilés,
+       le titre doit repasser AVANT la démonstration, comme dans le DOM. */
+    .offline-head { grid-column: 1; grid-row: 1; }
+    .offline-panel { grid-column: 1; grid-row: 2; }
+  }
 </style>

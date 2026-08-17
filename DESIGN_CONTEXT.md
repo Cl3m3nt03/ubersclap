@@ -248,7 +248,7 @@ Aucune autre librairie. **Aucun emoji dans l'UI.**
 ### Éléments graphiques autorisés
 - Mockups d'écrans dans un cadre de téléphone
 - Fragments d'UI réels sortis de leur écran (StatCard, CourseRow, StatusBadge, ligne de facture)
-- Grille de fond 1px `--border` à 40 % d'opacité, masquée en radial-gradient, **hero uniquement**
+- ~~Grille de fond 1px masquée en radial-gradient~~ — **retirée** : une grille de lignes tracée en `linear-gradient` sur une page qui n'a ni canvas, ni carte, ni plan est une signature de rendu généré, pas une texture issue du sujet. Le halo indigo suffit à porter le hero.
 - Un seul halo radial indigo à 6 % derrière le hero
 - La ligne de trajet stylisée (départ → arrivée), motif discret, uniquement dans « Comment ça marche ». **Une SEULE ligne continue traverse les trois étapes** : point plein au début de la première, anneau d'arrivée à la FIN de la troisième — jamais trois tronçons par carte, jamais l'arrivée avant la route. En pile mobile la ligne devient verticale et reste continue. C'est le seul motif métier de la page : il raconte une course.
 

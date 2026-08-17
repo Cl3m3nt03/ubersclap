@@ -19,10 +19,24 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const shared = require('@cadance/shared');
 
-const { light, dark, gradient, radius, space, touch, font, BRAND_NAME } = shared;
+const { light, dark, gradient, radius, space, touch, font } = shared;
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(scriptDir, '../src/styles/tokens.css');
+
+/**
+ * Le nom de marque vient de src/data/brand.ts, pas du package partagé :
+ * celui-ci porte encore l'ancienne orthographe et appartient à l'app mobile
+ * et à l'API. Les couleurs, elles, restent la source produit du package.
+ */
+const BRAND_NAME = fs
+  .readFileSync(path.resolve(scriptDir, '../src/data/brand.ts'), 'utf8')
+  .match(/BRAND_NAME = '([^']+)'/)?.[1];
+
+if (!BRAND_NAME) {
+  console.error('✗ src/data/brand.ts — BRAND_NAME introuvable');
+  process.exit(1);
+}
 
 /** camelCase → kebab-case : inkMuted → ink-muted. */
 const kebab = (name) => name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
@@ -81,6 +95,12 @@ ${gradientVars()}
   --block-gap: clamp(32px, 4vw, 56px);
   --grid-gap: 16px;
   --card-pad: 20px;
+
+  /* Colonne de scène : largeur commune aux trois sections qui montrent un
+     téléphone (hero, section interactive, hors-ligne). Une seule valeur
+     pour un seul axe vertical — sinon chaque grille place son cadre à un
+     endroit différent. */
+  --stage-col: 340px;
 
   /* ---- Cibles tactiles (source : design-tokens.ts) */
   --touch-primary: ${touch.primary}px;
