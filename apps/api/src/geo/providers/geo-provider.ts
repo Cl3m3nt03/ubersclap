@@ -1,4 +1,4 @@
-import type { GeoSuggestion, RouteResult } from '@cadance/shared';
+import type { GeoSuggestion, RouteResult } from '@cadence/shared';
 
 export interface LatLng {
   latitude: number;

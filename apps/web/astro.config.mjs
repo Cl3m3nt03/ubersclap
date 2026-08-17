@@ -15,14 +15,14 @@ export default defineConfig({
 
   vite: {
     /*
-     * `@cadance/shared` est compilé en CommonJS (packages/shared/dist,
+     * `@cadence/shared` est compilé en CommonJS (packages/shared/dist,
      * `tsc` sans `"type": "module"`). Le build de production le convertit
      * sans broncher, mais le serveur de dev le sert tel quel à un
      * navigateur qui attend de l'ESM : `exports is not defined`, page en
      * erreur 500.
      *
      * `optimizeDeps.include` ne suffit pas : le paquet est un LIEN de
-     * workspace (node_modules/@cadance/shared → ../../packages/shared),
+     * workspace (node_modules/@cadence/shared → ../../packages/shared),
      * et Vite exclut les paquets liés de son pré-bundling pour préserver
      * le rechargement à chaud.
      *
@@ -37,7 +37,7 @@ export default defineConfig({
     resolve: enDev
       ? {
           alias: {
-            '@cadance/shared': new URL('../../packages/shared/src/index.ts', import.meta.url)
+            '@cadence/shared': new URL('../../packages/shared/src/index.ts', import.meta.url)
               .pathname,
           },
         }

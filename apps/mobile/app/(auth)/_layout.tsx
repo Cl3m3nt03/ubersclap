@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { light } from '@cadance/shared';
+import { light } from '@cadence/shared';
 
 export default function AuthLayout() {
   return (

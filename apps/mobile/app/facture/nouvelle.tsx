@@ -11,7 +11,7 @@ import {
   light,
   touch,
   type CourseWithClient,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';

@@ -7,7 +7,7 @@ import type {
   CreateCourseInput,
   CreateExpenseInput,
   Expense,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { apiRequest } from '../api';
 import { mutationKeys, queryKeys } from './keys';

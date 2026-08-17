@@ -1,4 +1,4 @@
-import type { CourseWithClient } from '@cadance/shared';
+import type { CourseWithClient } from '@cadence/shared';
 
 import type { CourseRowData } from '@/components/CourseRow';
 

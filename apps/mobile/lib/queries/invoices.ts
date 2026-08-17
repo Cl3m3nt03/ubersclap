@@ -4,7 +4,7 @@ import type {
   CreateInvoiceInput,
   Invoice,
   InvoiceSummary,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { apiRequest } from '../api';
 import { queryKeys } from './keys';

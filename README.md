@@ -1,4 +1,4 @@
-# 🚖 Cadance
+# 🚖 Cadence
 
 > **L'assistant intelligent des chauffeurs VTC indépendants.**
 
@@ -10,7 +10,7 @@
 
 # 📖 Présentation
 
-Cadance est une application mobile pensée pour les **chauffeurs VTC indépendants**.
+Cadence est une application mobile pensée pour les **chauffeurs VTC indépendants**.
 
 Son objectif est de centraliser toute l'activité quotidienne du chauffeur dans une seule application.
 
@@ -24,7 +24,7 @@ Aujourd'hui un chauffeur utilise souvent :
 - Un logiciel de facturation
 - Google Maps
 
-Cadance regroupe tous ces outils dans une seule plateforme moderne.
+Cadence regroupe tous ces outils dans une seule plateforme moderne.
 
 ---
 
@@ -258,7 +258,7 @@ Le projet est accompagné de plusieurs documents.
 
 # 🚀 Objectif
 
-Cadance doit devenir l'outil indispensable du chauffeur VTC.
+Cadence doit devenir l'outil indispensable du chauffeur VTC.
 
 L'application doit permettre de gérer une journée entière de travail depuis un seul téléphone.
 

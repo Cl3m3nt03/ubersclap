@@ -1,6 +1,6 @@
 # 📐 00_CANON.md
 
-# Cadance — Source unique de vérité
+# Cadence — Source unique de vérité
 
 > Ce document **prime sur tous les autres**.
 > En cas de contradiction avec un autre `.md`, c'est celui-ci qui gagne.
@@ -595,12 +595,12 @@ STRIPE_SETUP.md.
 
 # ADR-016 — Le nom du produit
 
-**Statut :** ✅ **Tranché — le produit s'appelle Cadance**
+**Statut :** ✅ **Tranché — le produit s'appelle Cadence**
 
 Le nom d'origine, « Uber's Clap », contenait « Uber », marque déposée et
 activement défendue, sur un produit qui cible explicitement les chauffeurs
 Uber, destiné à l'App Store et au Play Store. Le produit a été renommé
-**Cadance** (constante `BRAND_NAME` dans `packages/shared/src/brand.ts`).
+**Cadence** (constante `BRAND_NAME` dans `packages/shared/src/brand.ts`).
 
 **Risques évités :** retrait par Apple ou Google au moment de la revue, mise en
 demeure, perte du nom de domaine et de toute l'identité visuelle construite dessus.

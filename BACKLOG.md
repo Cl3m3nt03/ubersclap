@@ -1,6 +1,6 @@
 # 🗺️ BACKLOG.md
 
-# Cadance — Ce qu'il reste à faire
+# Cadence — Ce qu'il reste à faire
 
 Version : 1.0.0 — 2026-07-22
 
@@ -39,7 +39,7 @@ Aucune ligne de code ne les résoudra.
 
 ## 1. Le nom du produit — ADR-016
 
-**Tranché : le produit s'appelle Cadance** (`BRAND_NAME` dans
+**Tranché : le produit s'appelle Cadence** (`BRAND_NAME` dans
 `packages/shared/src/brand.ts`). L'ancien nom contenait une marque déposée
 activement défendue, sur un produit qui cible les chauffeurs Uber et vise
 l'App Store.

@@ -1,6 +1,6 @@
 # 🚀 DEPLOYMENT.md
 
-# Cadance
+# Cadence
 
 > Documentation déploiement et infrastructure
 
@@ -10,7 +10,7 @@ Version : 0.1.0
 
 # 📖 Introduction
 
-Cadance est une application SaaS mobile nécessitant une infrastructure fiable et scalable.
+Cadence est une application SaaS mobile nécessitant une infrastructure fiable et scalable.
 
 L'architecture de déploiement doit permettre :
 
@@ -628,4 +628,4 @@ Infrastructure mensuelle approximative :
 
 # Conclusion
 
-L'infrastructure Cadance est conçue pour commencer avec une architecture simple et économique tout en permettant une évolution vers une plateforme SaaS professionnelle capable de supporter plusieurs milliers de chauffeurs.
+L'infrastructure Cadence est conçue pour commencer avec une architecture simple et économique tout en permettant une évolution vers une plateforme SaaS professionnelle capable de supporter plusieurs milliers de chauffeurs.

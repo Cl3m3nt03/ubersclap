@@ -1,6 +1,6 @@
 # 📊 COMPETITIVE_ANALYSIS.md
 
-# Cadance
+# Cadence
 
 > Analyse concurrentielle et positionnement marché
 
@@ -10,7 +10,7 @@ Version : 0.1.0
 
 # 📖 Introduction
 
-Cadance évolue dans un marché où les chauffeurs professionnels utilisent actuellement plusieurs types d'outils :
+Cadence évolue dans un marché où les chauffeurs professionnels utilisent actuellement plusieurs types d'outils :
 
 - applications de réservation
 - agendas classiques
@@ -89,7 +89,7 @@ Chauffeur
 
 ---
 
-# Opportunité Cadance
+# Opportunité Cadence
 
 Créer l'outil du chauffeur qui travaille en dehors des plateformes.
 
@@ -294,7 +294,7 @@ Dashboard financier.
 
 ---
 
-# 🏆 Positionnement Cadance
+# 🏆 Positionnement Cadence
 
 ---
 
@@ -312,7 +312,7 @@ Les autres outils gèrent :
 une partie du métier
 ```
 
-Cadance gère :
+Cadence gère :
 
 ```
 toute l'activité chauffeur
@@ -322,7 +322,7 @@ toute l'activité chauffeur
 
 # Tableau comparaison
 
-| Fonctionnalité    | Plateformes VTC | Agenda | Facturation | Cadance |
+| Fonctionnalité    | Plateformes VTC | Agenda | Facturation | Cadence |
 | ----------------- | --------------- | ------ | ----------- | ----------- |
 | Planning courses  | 🟡              | 🟢     | ❌          | 🟢          |
 | Gestion clients   | 🔴              | 🔴     | 🟡          | 🟢          |
@@ -442,4 +442,4 @@ Devenir :
 
 Le marché possède beaucoup d'outils généralistes mais peu de solutions réellement pensées pour le quotidien d'un chauffeur VTC indépendant.
 
-Cadance doit se positionner comme une plateforme métier spécialisée, simple et intelligente.
+Cadence doit se positionner comme une plateforme métier spécialisée, simple et intelligente.

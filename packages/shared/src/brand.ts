@@ -5,4 +5,4 @@
  * cette constante — jamais ecrire le nom en dur. Cote web, il est expose
  * en variable CSS `--brand-name` generee depuis cette constante.
  */
-export const BRAND_NAME = 'Cadance';
+export const BRAND_NAME = 'Cadence';

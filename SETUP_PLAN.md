@@ -1,4 +1,4 @@
-# Plan de préparation — landing page Cadance
+# Plan de préparation — landing page Cadence
 
 > Objectif : que Claude Code puisse construire, vérifier et corriger la page en boucle fermée,
 > avec le minimum d'interventions humaines — et qu'elles soient au bon endroit.
@@ -25,7 +25,7 @@ Tout le reste tourne seul. Sans G1 et G2, la page sera correcte, conforme et rap
 
 ```bash
 # 1. Renommage global de la marque
-rg -l "Uber'?s Clap" --hidden | xargs sed -i '' "s/Uber's Clap/Cadance/g; s/Ubers Clap/Cadance/g"
+rg -l "Uber'?s Clap" --hidden | xargs sed -i '' "s/Uber's Clap/Cadence/g; s/Ubers Clap/Cadence/g"
 rg -i "uber" --hidden          # vérifier qu'il ne reste rien (slugs, bundle id, assets, stores)
 ```
 
@@ -42,7 +42,7 @@ Contenu de `CLAUDE.md` (voir §Annexe A).
 ```bash
 # 3. Le token de marque, en un seul endroit
 # packages/shared/src/brand.ts
-export const BRAND_NAME = 'Cadance';
+export const BRAND_NAME = 'Cadence';
 ```
 
 ---
@@ -120,7 +120,7 @@ Nuance : `react-native-web` diffère du natif sur les ombres et le rendu des pol
 **Dans le monorepo, en `apps/web`.** Pas dans un repo séparé.
 
 ```
-cadance/
+cadence/
 ├─ apps/
 │  ├─ mobile/              ← existant, jamais modifié par le chantier web
 │  └─ web/                 ← le site
@@ -155,7 +155,7 @@ Si c'est le cas, isoler la partie pure dans `packages/shared/src/core/`.
 ```bash
 pnpm create astro@latest apps/web -- --template minimal --typescript strict
 cd apps/web && pnpm add -D @playwright/test axe-core @axe-core/playwright @lhci/cli
-pnpm add @cadance/shared --workspace
+pnpm add @cadence/shared --workspace
 ```
 
 Vérifier que `pnpm-workspace.yaml` couvre bien `apps/*`, et ajouter les tâches `build` / `dev` / `verify` de `apps/web` au pipeline turbo.
@@ -279,7 +279,7 @@ claude mcp add playwright npx @playwright/mcp@latest
 
 **`verify:perf`** — Lighthouse CI avec seuils durs : LCP < 1,8 s · CLS < 0,05 · INP < 200 ms · 4 catégories ≥ 95 · budget JS 30 KB.
 
-**`verify:tokens`** — script maison qui échoue si un hex, un px d'espacement ou un radius est écrit en dur hors `tokens.css`, ou si `Cadance` apparaît en dur hors `brand.ts`. C'est le garde-fou anti-dérive le plus rentable du lot.
+**`verify:tokens`** — script maison qui échoue si un hex, un px d'espacement ou un radius est écrit en dur hors `tokens.css`, ou si `Cadence` apparaît en dur hors `brand.ts`. C'est le garde-fou anti-dérive le plus rentable du lot.
 
 Et le comparateur de fidélité :
 ```
@@ -309,7 +309,7 @@ Avant le premier déploiement public :
 ## Annexe A — `CLAUDE.md`
 
 ```markdown
-# Cadance — landing page
+# Cadence — landing page
 
 ## Avant toute chose
 Lis DESIGN_CONTEXT.md (direction artistique, source de vérité) et

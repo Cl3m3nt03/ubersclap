@@ -13,7 +13,7 @@ import type {
   AuthUser,
   LoginInput,
   RegisterInput,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { apiRequest, onSessionExpired } from './api';
 import { DEMO_MODE, demoData } from './demo';

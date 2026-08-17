@@ -1,5 +1,5 @@
 /**
- * Génère src/styles/tokens.css depuis @cadance/shared — SETUP_PLAN.md, phase 4.
+ * Génère src/styles/tokens.css depuis @cadence/shared — SETUP_PLAN.md, phase 4.
  *
  * Les tokens produit (couleurs, rayons, gradients, typo) viennent du package
  * partagé : ils ne peuvent pas diverger du mobile. Les ajouts web-only
@@ -17,24 +17,15 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const shared = require('@cadance/shared');
+const shared = require('@cadence/shared');
 
-const { light, dark, gradient, radius, space, touch, font } = shared;
+const { light, dark, gradient, radius, space, touch, font, BRAND_NAME } = shared;
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(scriptDir, '../src/styles/tokens.css');
 
-/**
- * Le nom de marque vient de src/data/brand.ts, pas du package partagé :
- * celui-ci porte encore l'ancienne orthographe et appartient à l'app mobile
- * et à l'API. Les couleurs, elles, restent la source produit du package.
- */
-const BRAND_NAME = fs
-  .readFileSync(path.resolve(scriptDir, '../src/data/brand.ts'), 'utf8')
-  .match(/BRAND_NAME = '([^']+)'/)?.[1];
-
 if (!BRAND_NAME) {
-  console.error('✗ src/data/brand.ts — BRAND_NAME introuvable');
+  console.error('✗ @cadence/shared — BRAND_NAME introuvable');
   process.exit(1);
 }
 
@@ -56,7 +47,7 @@ const gradientVars = (indent = '  ') =>
 
 const css = `/*
  * GÉNÉRÉ par scripts/generate-tokens.mjs — NE PAS ÉDITER À LA MAIN.
- * Source produit : packages/shared/src/design-tokens.ts (via @cadance/shared).
+ * Source produit : packages/shared/src/design-tokens.ts (via @cadence/shared).
  * Ajouts web-only : DESIGN_CONTEXT.md §3, §4, §5, §10.
  */
 

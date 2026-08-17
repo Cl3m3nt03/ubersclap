@@ -14,28 +14,24 @@
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(scriptDir, '../src');
 const TOKENS = path.resolve(SRC, 'styles/tokens.css');
-const BRAND_FILE = path.resolve(SRC, 'data/brand.ts');
 
 const EXTENSIONS = new Set(['.astro', '.css', '.ts', '.tsx', '.js', '.mjs', '.html', '.svelte', '.vue']);
 
 /**
- * Le nom de marque, lu depuis la source autorisée CÔTÉ WEB (src/data/brand.ts).
- * Le package partagé porte encore l'ancienne orthographe : il appartient à
- * l'app mobile et à l'API, renommées séparément.
- *
- * Ce fichier est donc exclu du scan, au même titre que tokens.css : c'est
- * la déclaration, pas un usage en dur.
+ * Le nom de marque vient du package partagé — source unique pour le web,
+ * le mobile et l'API. Le détour par un fichier local n'avait de sens que
+ * le temps où `packages/shared` portait encore l'ancienne orthographe.
  */
-const BRAND_NAME = fs
-  .readFileSync(BRAND_FILE, 'utf8')
-  .match(/BRAND_NAME = '([^']+)'/)?.[1];
+const require = createRequire(import.meta.url);
+const { BRAND_NAME } = require('@cadence/shared');
 
 if (!BRAND_NAME) {
-  console.error('✗ src/data/brand.ts — BRAND_NAME introuvable');
+  console.error('✗ @cadence/shared — BRAND_NAME introuvable');
   process.exit(1);
 }
 
@@ -54,7 +50,8 @@ function walk(dir) {
       continue;
     }
     if (!EXTENSIONS.has(path.extname(entry.name))) continue;
-    if (full === TOKENS || full === BRAND_FILE) continue;
+    /* tokens.css est généré : il contient légitimement les valeurs. */
+    if (full === TOKENS) continue;
 
     const lines = fs.readFileSync(full, 'utf8').split('\n');
     lines.forEach((line, index) => {

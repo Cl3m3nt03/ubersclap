@@ -15,7 +15,7 @@ import {
   type LoginInput,
   type RegisterInput,
   type UpdateMeInput,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { AuthService } from './auth.service';
 import { Public } from './public.decorator';

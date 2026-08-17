@@ -37,7 +37,7 @@ import {
   type Address,
   type CourseType,
   type RouteResult,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { Button } from '@/components/Button';
 import { ContactPicker, type PickedContact } from '@/components/ContactPicker';

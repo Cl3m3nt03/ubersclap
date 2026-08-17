@@ -4,7 +4,7 @@ import type {
   CourseStatus,
   CourseWithClient,
   CreateCourseInput,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { apiRequest } from '../api';
 import { mutationKeys, queryKeys } from './keys';

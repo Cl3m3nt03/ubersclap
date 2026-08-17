@@ -78,7 +78,7 @@ export const organizationMemberships = pgTable(
  *
  * Le tier pilote les fonctionnalites disponibles (voir la table de permissions
 <<<<<<< HEAD
- * dans @cadance/shared). `tier` et `status` restent la SEULE verite lue par
+ * dans @cadence/shared). `tier` et `status` restent la SEULE verite lue par
  * l'application : les colonnes `stripe_*` ne servent qu'a dialoguer avec le
  * prestataire de paiement. Interroger Stripe pour savoir si un ecran est
  * accessible rendrait l'app dependante d'un appel reseau externe a chaque

@@ -6,7 +6,7 @@ import {
   touch,
   type CourseStatus,
   type Cents,
-} from '@cadance/shared';
+} from '@cadence/shared';
 import { MoneyText, NumericText } from './MoneyText';
 import { StatusBadge } from './StatusBadge';
 

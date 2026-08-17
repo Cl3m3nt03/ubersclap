@@ -18,7 +18,7 @@ import {
   type CourseStatus,
   type CreateCourseInput,
   type UpdateCourseInput,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { CoursesService } from './courses.service';
 import { CurrentDriverId } from '../auth/current-driver.decorator';

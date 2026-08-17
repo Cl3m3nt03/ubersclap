@@ -1,5 +1,5 @@
 import { View, Text } from 'react-native';
-import { light } from '@cadance/shared';
+import { light } from '@cadence/shared';
 import type { LucideIcon } from 'lucide-react-native';
 import { Button } from './Button';
 

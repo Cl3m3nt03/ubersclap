@@ -15,7 +15,7 @@ import {
   formatDuration,
   light,
   touch,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { PageHeader } from '@/components/PageHeader';
 import { StatCard, Card } from '@/components/Card';

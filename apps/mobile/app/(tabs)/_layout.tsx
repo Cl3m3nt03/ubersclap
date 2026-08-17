@@ -7,7 +7,7 @@ import {
   FileText,
   Settings,
 } from 'lucide-react-native';
-import { light, touch } from '@cadance/shared';
+import { light, touch } from '@cadence/shared';
 
 /**
  * Navigation principale — 5 onglets.

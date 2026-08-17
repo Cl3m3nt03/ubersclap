@@ -19,7 +19,7 @@ import {
   light,
   type BillingPlanOption,
   type SubscriptionState,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';

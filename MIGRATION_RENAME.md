@@ -1,13 +1,48 @@
-# Renommage Uber's Clap → Cadance — ce que sed ne couvre pas
+# Renommages successifs — ce que sed ne couvre pas
+
+> **Deux étapes.** D'abord Uber's Clap → Cadance, puis Cadance → **Cadence**
+> (avec un e), l'orthographe définitive. Ce fichier conserve l'ancienne
+> graphie là où elle décrit l'historique : la corriger rendrait le récit
+> incompréhensible.
+
+## Étape 2 — Cadance → Cadence
+
+Fait automatiquement :
+
+- packages workspace `@cadance/*` → `@cadence/*` (5 `package.json`, 104
+  imports, `pnpm-lock.yaml` régénéré) ;
+- `packages/shared/src/brand.ts` : `BRAND_NAME = 'Cadence'` ;
+- nom affiché, documentation, `app.json` (`name`, permission contacts),
+  producteur des PDF, User-Agent Nominatim ;
+- clés de stockage local mobile : `cadence.db`, `cadence.accessToken`,
+  `cadence.refreshToken`, `cadence.reactQuery` — sans migration, le
+  développeur se reconnecte, rien de plus.
+
+Vérifié : `pnpm typecheck` et `pnpm build` verts sur les 5 packages,
+`pnpm verify` vert côté web, rendu contrôlé au navigateur (0 occurrence de
+l'ancienne graphie dans la page).
+
+**Volontairement NON renommé** — voir le tableau ci-dessous, dont les
+entrées restent valables en remplaçant Cadance par Cadence :
+
+| Élément | Valeur | Pourquoi |
+|---|---|---|
+| `ios.bundleIdentifier` | `app.cadance.ios` | Une fiche App Store existe (`ascAppId` 6794410771 dans `eas.json`). Changer le bundle id après un premier build crée une **nouvelle app** côté Apple, et les testeurs TestFlight ne suivent pas. À trancher avant la première soumission, pas après. |
+| Conteneurs et base NAS | `cadance-db`, `cadance-api`, `cadance-net`, user/db `cadance` | Renommer casse les volumes Postgres existants sur le NAS. Sans enjeu de marque (invisible des utilisateurs) : à faire lors d'une migration planifiée. |
+| `cadance.micdev.fr` | sous-domaine de l'API | Câblé dans `eas.json` et servi par NPM. À migrer en même temps que le DNS et le host, pas avant. |
+
+---
+
+## Étape 1 — Uber's Clap → Cadance (historique)
 
 > Phase 0 du SETUP_PLAN.md. Le renommage textuel est fait (nom affiché,
-> docs, packages `@ubersclap/*` → `@cadance/*`, clés de stockage local).
+> docs, packages `@ubersclap/*` → `@cadence/*`, clés de stockage local).
 > Ce fichier liste ce qui reste volontairement inchangé et pourquoi.
 
 ## Fait automatiquement
 
 - « Uber's Clap » / « Ubers Clap » → « Cadance » dans tous les fichiers (docs, code, `app.json` `name`, permission contacts).
-- Packages workspace : `@ubersclap/shared|mobile|api` → `@cadance/*` (+ `pnpm-lock` régénéré, typecheck vert).
+- Packages workspace : `@ubersclap/shared|mobile|api` → `@cadence/*` (+ `pnpm-lock` régénéré, typecheck vert).
 - `packages/shared/src/brand.ts` créé : `BRAND_NAME = 'Cadance'`, exporté par l'index.
 - Clés locales : SecureStore `cadance.accessToken` / `cadance.refreshToken`, SQLite `cadance.db` — sans migration, l'utilisateur de dev se reconnecte, rien de plus.
 - ADR-016 (00_CANON.md) et BACKLOG mis à jour : le nom est tranché.

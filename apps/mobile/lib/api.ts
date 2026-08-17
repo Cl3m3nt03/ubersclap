@@ -125,7 +125,7 @@ export async function apiRequest<T>(
   options: RequestOptions = {},
 ): Promise<T> {
   // Mode démonstration (EXPO_PUBLIC_DEMO_MODE=1) : les fixtures de
-  // @cadance/shared répondent à la place de l'API. Voir lib/demo.ts.
+  // @cadence/shared répondent à la place de l'API. Voir lib/demo.ts.
   if (DEMO_MODE) {
     return demoRequest<T>(path, options);
   }

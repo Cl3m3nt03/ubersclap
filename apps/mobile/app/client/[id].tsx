@@ -8,7 +8,7 @@ import {
   initials,
   light,
   touch,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { Card } from '@/components/Card';
 import { CourseRow } from '@/components/CourseRow';

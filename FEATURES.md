@@ -1,6 +1,6 @@
 # 🚀 FEATURES.md
 
-# Cadance
+# Cadence
 
 > Documentation fonctionnelle des fonctionnalités
 
@@ -10,7 +10,7 @@ Version : 0.1.0
 
 # 📖 Introduction
 
-Ce document présente l'ensemble des fonctionnalités prévues pour Cadance.
+Ce document présente l'ensemble des fonctionnalités prévues pour Cadence.
 
 L'application est organisée autour de plusieurs grands modules :
 
@@ -673,7 +673,7 @@ Fonctionnalités :
 
 # 🏁 Conclusion
 
-Cadance doit devenir un véritable assistant professionnel permettant au chauffeur VTC de gérer :
+Cadence doit devenir un véritable assistant professionnel permettant au chauffeur VTC de gérer :
 
 - ses clients
 - ses réservations

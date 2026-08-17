@@ -20,7 +20,7 @@ import {
   type PlanTier,
   type StartCheckoutInput,
   type SubscriptionState,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { DATABASE } from '../database/database.module';
 import type { Database } from '../database/client';

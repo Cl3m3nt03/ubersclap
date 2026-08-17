@@ -1,6 +1,6 @@
 # 🛠️ STACK.md
 
-# Cadance
+# Cadence
 
 > Documentation technique - Choix de la stack
 
@@ -10,7 +10,7 @@ Version : 0.1.0
 
 # 📖 Introduction
 
-Cadance est une application mobile SaaS destinée aux chauffeurs VTC.
+Cadence est une application mobile SaaS destinée aux chauffeurs VTC.
 
 Le choix technique doit répondre à plusieurs objectifs :
 

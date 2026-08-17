@@ -1,6 +1,6 @@
 # 💰 MONETIZATION.md
 
-# Cadance
+# Cadence
 
 > Modèle économique et stratégie commerciale
 
@@ -10,7 +10,7 @@ Version : 0.1.0
 
 # 📖 Introduction
 
-Cadance est pensé comme un SaaS professionnel destiné aux chauffeurs VTC indépendants.
+Cadence est pensé comme un SaaS professionnel destiné aux chauffeurs VTC indépendants.
 
 Le modèle économique repose principalement sur un abonnement mensuel permettant aux chauffeurs d'accéder à des fonctionnalités avancées.
 
@@ -31,13 +31,13 @@ Créer un modèle :
 
 # 💡 Positionnement
 
-Cadance n'est pas :
+Cadence n'est pas :
 
 ❌ Un simple agenda
 ❌ Une application de notes
 ❌ Un outil de facturation uniquement
 
-Cadance est :
+Cadence est :
 
 ✅ Un assistant métier complet pour chauffeur VTC.
 
@@ -492,6 +492,6 @@ L'application doit être perçue comme :
 
 # Conclusion
 
-Cadance doit évoluer d'une application mobile vers un véritable SaaS métier pour les professionnels du transport.
+Cadence doit évoluer d'une application mobile vers un véritable SaaS métier pour les professionnels du transport.
 
 Le modèle abonnement permet une croissance durable tout en restant accessible aux chauffeurs indépendants.

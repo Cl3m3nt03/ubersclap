@@ -14,7 +14,7 @@ Seul packages/shared est importable, et seulement sa partie agnostique.
 # Tokens
 
 `src/styles/tokens.css` est GÉNÉRÉ par `scripts/generate-tokens.mjs` depuis
-@cadance/shared — ne jamais l'éditer à la main, ne jamais écrire une valeur
+@cadence/shared — ne jamais l'éditer à la main, ne jamais écrire une valeur
 en dur ailleurs. `pnpm dev` et `pnpm build` le régénèrent automatiquement.
 
 # Captures de référence

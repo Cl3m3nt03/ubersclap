@@ -101,9 +101,19 @@ const CTA_PRIMAIRE = 'Essayer gratuitement';
      « Comment ça marche » (qu'il prolonge au lieu de la doubler), puis
      repart vers le bas par la droite jusqu'au CTA final. */
   (() => {
-    const wrap = document.querySelector<HTMLElement>('.page-route');
-    const main = document.querySelector<HTMLElement>('main');
-    if (!wrap || !main) return;
+    const wrapEl = document.querySelector<HTMLElement>('.page-route');
+    const mainEl = document.querySelector<HTMLElement>('main');
+    if (!wrapEl || !mainEl) return;
+
+    /* Références figées APRÈS la garde de nullité.
+
+       Le rétrécissement de type de TypeScript ne traverse pas les
+       fonctions imbriquées : `buildPath` et `progress` sont appelées plus
+       tard, donc le compilateur considère que `wrap` a pu redevenir nul
+       entre-temps. Deux constantes non nullables règlent le problème
+       sans `!` disséminés dans le code. */
+    const wrap: HTMLElement = wrapEl;
+    const main: HTMLElement = mainEl;
 
     const svg = wrap.querySelector('svg')!;
     const ghost = wrap.querySelector<SVGPathElement>('.route-ghost')!;

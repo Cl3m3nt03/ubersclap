@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { View, Text, TextInput } from 'react-native';
-import { light, touch } from '@cadance/shared';
+import { light, touch } from '@cadence/shared';
 
 type Props = React.ComponentProps<typeof TextInput> & {
   label: string;

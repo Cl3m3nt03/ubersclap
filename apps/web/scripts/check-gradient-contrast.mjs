@@ -12,14 +12,14 @@
  * gras). Le label 14px 800 doit donc atteindre 4,5:1 ; la valeur ~30px 800
  * doit atteindre 3:1.
  *
- * Les couleurs viennent de @cadance/shared, jamais recopiées ici.
+ * Les couleurs viennent de @cadence/shared, jamais recopiées ici.
  */
 
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { gradient } = require('@cadance/shared');
+const { gradient } = require('@cadence/shared');
 
 function channel(value) {
   const c = value / 255;

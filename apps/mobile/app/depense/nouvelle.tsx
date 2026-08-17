@@ -21,7 +21,7 @@ import {
   light,
   touch,
   type ExpenseCategory,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { Button } from '@/components/Button';
 import { DateTimeField } from '@/components/DateTimeField';

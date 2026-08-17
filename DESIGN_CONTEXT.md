@@ -1,4 +1,4 @@
-# DESIGN_CONTEXT.md — Landing page Cadance
+# DESIGN_CONTEXT.md — Landing page Cadence
 
 > Source de vérité pour la landing page marketing. À lire au début de chaque session.
 > Ne pas dupliquer les tokens produit : ils vivent dans `packages/shared/src/design-tokens.ts`.
@@ -8,9 +8,9 @@
 
 ## 1. Le produit
 
-**Cadance** — application mobile pour chauffeurs VTC indépendants (France).
+**Cadence** — application mobile pour chauffeurs VTC indépendants (France).
 
-Le chauffeur jongle aujourd'hui entre WhatsApp, Google Agenda, Maps, Excel, un logiciel de facturation et l'app Notes. Cadance réunit tout : carnet clients, agenda de courses, facturation PDF conforme, dépenses, tableau de bord, **mode hors-ligne complet**.
+Le chauffeur jongle aujourd'hui entre WhatsApp, Google Agenda, Maps, Excel, un logiciel de facturation et l'app Notes. Cadence réunit tout : carnet clients, agenda de courses, facturation PDF conforme, dépenses, tableau de bord, **mode hors-ligne complet**.
 
 **Persona cible : le chauffeur VTC généraliste intra-muros.** Il enchaîne des
 courses courtes dans Paris — République → Bastille, Montparnasse → Gare du
@@ -46,7 +46,7 @@ Conséquence directe et non négociable : **les trois gradients de la marque n'a
 
 ### Le nom porte le rythme
 
-*Cadance* → cadence. La page a un tempo régulier : même rythme vertical entre les sections, même durée d'animation partout, rien qui accélère ou s'emballe. La régularité **est** l'argument — celui d'un métier où l'on enchaîne des courses sans à-coups.
+*Cadence* → cadence. La page a un tempo régulier : même rythme vertical entre les sections, même durée d'animation partout, rien qui accélère ou s'emballe. La régularité **est** l'argument — celui d'un métier où l'on enchaîne des courses sans à-coups.
 
 ### L'élément signature
 
@@ -471,7 +471,7 @@ Lorem ipsum · stock photo · emoji dans l'UI · gradient hors mockup · titre e
 Tenir cette liste à jour à chaque session ; ne jamais combler un trou par une invention.
 
 - [ ] **Urgent et irréversible** — `ios.bundleIdentifier` et `android.package` encore en `dev.ubersclap.app`. À changer avant toute publication sur les stores, définitif ensuite.
-- [ ] Domaines `cadance.fr` / `cadance.com` à réserver, plus `cadence.fr` si disponible (orthographe que les gens taperont)
+- [ ] Domaines `cadence.fr` / `cadence.com` à réserver, plus `cadence.fr` si disponible (orthographe que les gens taperont)
 - [ ] Fixtures : les agrégats doivent être crédibles pour un chauffeur à plein temps (60 à 80 courses par mois, CA de l'ordre de 4 800 €). Un CA mensuel à trois chiffres décrédibilise la page auprès de la cible.
 - [ ] **Pages légales et ressources absentes** — jetons visibles dans le footer plutôt que des liens morts : `{{PAGE_MENTIONS_LEGALES}}`, `{{PAGE_CONFIDENTIALITE}}`, `{{PAGE_CGU}}`, `{{PAGE_CGV}}`, `{{PAGE_COOKIES}}`, `{{PAGE_SUPPORT}}`, `{{PAGE_GUIDE}}`, `{{PAGE_CONTACT}}`. À rédiger et valider juridiquement avant mise en ligne.
 - [ ] **Badges stores** — placeholders texte « App Store » / « Google Play » sans lien : les apps ne sont pas publiées. Remplacer par les vrais badges officiels + liens au moment de la publication.

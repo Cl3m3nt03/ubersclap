@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { light, registerSchema } from '@cadance/shared';
+import { light, registerSchema } from '@cadence/shared';
 
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';

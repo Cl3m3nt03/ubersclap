@@ -6,11 +6,12 @@
  * la palette, l'échelle typo, le panneau crème, la grille/halo du hero,
  * les ombres et le H1 retenu en G1. Aucune section marketing assemblée.
  *
- * Aucune valeur en dur : tokens.css + @cadance/shared (les hex affichés en
+ * Aucune valeur en dur : tokens.css + @cadence/shared (les hex affichés en
  * texte ou injectés en style inline viennent du module partagé, compilés).
  */
 import '../styles/tokens.css';
 import {
+  BRAND_NAME,
   PLAN_LABEL,
   light,
   dark,
@@ -19,8 +20,7 @@ import {
   formatEuros,
   formatDuration,
   type CourseStatus,
-} from '@cadance/shared';
-import { BRAND_NAME } from '../data/brand';
+} from '@cadence/shared';
 import { createLandingDemo } from '../data/demo';
 import Button from '../components/Button.astro';
 import Field from '../components/Field.astro';

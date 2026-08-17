@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Cadance",
+    "name": "Cadence",
     "slug": "ubersclap",
     "scheme": "ubersclap",
     "version": "0.1.0",
@@ -42,7 +42,7 @@
       [
         "expo-contacts",
         {
-          "contactsPermission": "Cadance accède à vos contacts pour ajouter un passager sans ressaisir son numéro."
+          "contactsPermission": "Cadence accède à vos contacts pour ajouter un passager sans ressaisir son numéro."
         }
       ]
     ],

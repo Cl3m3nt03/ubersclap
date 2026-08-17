@@ -3,7 +3,7 @@ import type {
   ClientDetail,
   ClientRecord,
   CreateClientInput,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { apiRequest } from '../api';
 import { mutationKeys, queryKeys } from './keys';

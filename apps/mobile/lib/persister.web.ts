@@ -16,7 +16,7 @@ import type {
  * inchangé côté iOS/Android.
  */
 
-const KEY = 'cadance.reactQuery';
+const KEY = 'cadence.reactQuery';
 
 export const sqlitePersister: Persister = {
   async persistClient(client: PersistedClient) {

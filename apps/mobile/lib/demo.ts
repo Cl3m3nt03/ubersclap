@@ -1,7 +1,7 @@
 /**
  * Mode démonstration — EXPO_PUBLIC_DEMO_MODE=1.
  *
- * Sert les fixtures de @cadance/shared à la place de l'API : l'app tourne
+ * Sert les fixtures de @cadence/shared à la place de l'API : l'app tourne
  * sans backend, avec des données françaises plausibles et des agrégats vrais.
  * Usage prévu : captures de référence pour la landing page (SETUP_PLAN.md,
  * phase 3), démos, développement d'écrans sans serveur.
@@ -16,7 +16,7 @@ import {
   type Course,
   type CourseWithClient,
   type DemoData,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 export const DEMO_MODE = process.env.EXPO_PUBLIC_DEMO_MODE === '1';
 

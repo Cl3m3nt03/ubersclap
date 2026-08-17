@@ -10,7 +10,7 @@ import {
   light,
   touch,
   type CourseWithClient,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { PageHeader } from '@/components/PageHeader';
 import { CourseRow } from '@/components/CourseRow';

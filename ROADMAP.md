@@ -1,6 +1,6 @@
 # 🛣️ ROADMAP.md
 
-# Cadance
+# Cadence
 
 > Plan de développement du projet
 
@@ -10,7 +10,7 @@ Version : 0.1.0
 
 # 📖 Introduction
 
-Cette roadmap définit les différentes étapes nécessaires pour construire Cadance.
+Cette roadmap définit les différentes étapes nécessaires pour construire Cadence.
 
 L'objectif est de commencer par un MVP simple mais utilisable, puis d'ajouter progressivement des fonctionnalités avancées.
 

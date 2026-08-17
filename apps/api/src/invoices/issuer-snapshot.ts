@@ -1,4 +1,4 @@
-import type { VatRegime } from '@cadance/shared';
+import type { VatRegime } from '@cadence/shared';
 
 import type { users, driverProfiles, clients } from '../database/schema';
 

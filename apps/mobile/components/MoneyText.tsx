@@ -1,5 +1,5 @@
 import { Text, type TextProps } from 'react-native';
-import { formatEuros, type Cents } from '@cadance/shared';
+import { formatEuros, type Cents } from '@cadence/shared';
 
 type Props = Omit<TextProps, 'children'> & {
   cents: Cents;

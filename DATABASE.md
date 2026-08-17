@@ -1,6 +1,6 @@
 # 🗄️ DATABASE.md
 
-# Cadance
+# Cadence
 
 > Documentation base de données
 
@@ -10,7 +10,7 @@ Version : 0.1.0
 
 # 📖 Introduction
 
-Cadance utilise PostgreSQL comme base de données principale.
+Cadence utilise PostgreSQL comme base de données principale.
 
 Le modèle est conçu pour représenter l'activité complète d'un chauffeur VTC :
 

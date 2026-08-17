@@ -19,7 +19,7 @@ import {
   touch,
   type ClientCategory,
   type ClientDetail,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';

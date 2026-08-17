@@ -1,4 +1,4 @@
-# Cadance — landing page
+# Cadence — landing page
 
 ## Avant toute chose
 Lis DESIGN_CONTEXT.md (direction artistique, source de vérité) et

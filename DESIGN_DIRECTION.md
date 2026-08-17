@@ -1,6 +1,6 @@
 # 🎨 DESIGN_DIRECTION.md
 
-# Cadance — Direction artistique
+# Cadence — Direction artistique
 
 > Document manquant, référencé par le README sous le nom `UI_UX.md`.
 

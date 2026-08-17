@@ -18,7 +18,7 @@
  *  - Une course à 14:30 aujourd'hui sert d'ancre à la micro-action Agenda
  *    (DESIGN_CONTEXT.md §7). Format 14:30 dans les interfaces reconstruites,
  *    « 14 h 30 » réservé à la prose (arbitrage DESIGN_CONTEXT.md §3).
- *  - Formatage FR strict via les helpers de @cadance/shared, en LECTURE
+ *  - Formatage FR strict via les helpers de @cadence/shared, en LECTURE
  *    SEULE — rien n'est modifié dans packages/shared.
  *  - Aucun nom de personne réelle, aucun lorem ipsum.
  *  - Génération STRICTEMENT déterministe : toute la génération part de
@@ -38,7 +38,7 @@ import {
   type CourseType,
   type ExpenseCategory,
   type InvoiceStatus,
-} from '@cadance/shared';
+} from '@cadence/shared';
 
 // ------------------------------------------------------------ Référence
 
